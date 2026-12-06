@@ -1,0 +1,1357 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GlobalCareer Hub — Your Dream Job Abroad</title>
+  <style>
+    :root {
+      --navy: #0b2559;
+      --blue: #0052cc;
+      --blue-dark: #003d99;
+      --sky: #e8f2ff;
+      --gold: #f5b700;
+      --green: #16a34a;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #dbeafe;
+      --card-shadow: 0 10px 25px rgba(11, 37, 89, 0.08);
+    }
+
+    * { box-sizing: border-box; scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      background: #ffffff;
+      overflow-x: hidden;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatPlane {
+      0%, 100% { transform: translate(0, 0) rotate(-3deg); }
+      50% { transform: translate(8px, -6px) rotate(1deg); }
+    }
+
+    @keyframes pulseSoft {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+    }
+
+    .topbar {
+      background: linear-gradient(90deg, #071b42 0%, #0b2b6b 100%);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 7px 24px;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar-left { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .topbar-left span, .topbar-left a { color: #fff; text-decoration: none; opacity: 0.95; }
+    .topbar-left a:hover { text-decoration: underline; }
+    .topbar-right { display: flex; align-items: center; gap: 10px; }
+    .social-dot {
+      width: 22px; height: 22px; border-radius: 50%;
+      background: rgba(255,255,255,0.16);
+      color: #fff; display: inline-flex; align-items: center; justify-content: center;
+      text-decoration: none; font-size: 11px; font-weight: 700;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .social-dot:hover { transform: translateY(-2px); background: var(--gold); color: #0f172a; }
+
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: linear-gradient(135deg, #0052cc, #0ea5e9);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 20px; font-weight: 800; box-shadow: 0 6px 14px rgba(0, 82, 204, 0.25);
+    }
+    .brand-name { font-size: 21px; font-weight: 800; color: var(--navy); line-height: 1.05; }
+    .brand-name span { color: var(--blue); }
+    .brand-tag { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .nav-item { position: relative; }
+    .nav-btn, .nav-link {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      transition: all 0.2s ease;
+    }
+    .nav-btn.active, .nav-link.active {
+      background: var(--blue);
+      color: #fff;
+    }
+    .nav-btn:hover, .nav-link:hover {
+      background: #eff6ff;
+      color: var(--blue);
+    }
+    .nav-btn.active:hover { background: var(--blue-dark); color: #fff; }
+
+    .dropdown-menu {
+      display: none;
+      position: absolute;
+      top: 110%;
+      left: 0;
+      min-width: 195px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      box-shadow: 0 14px 30px rgba(15, 23, 42, 0.14);
+      padding: 6px;
+      z-index: 200;
+      animation: fadeUp 0.18s ease both;
+    }
+    .nav-item.open .dropdown-menu { display: block; }
+    .dropdown-item {
+      display: block;
+      width: 100%;
+      text-align: left;
+      background: none;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      color: var(--text);
+      cursor: pointer;
+      text-decoration: none;
+      font-weight: 500;
+    }
+    .dropdown-item:hover { background: #eff6ff; color: var(--blue); }
+
+    .auth-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .auth-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      box-shadow: 0 6px 16px rgba(0, 82, 204, 0.25);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .auth-btn:hover { background: var(--blue-dark); transform: translateY(-2px); }
+    .ghost-btn {
+      background: #eff6ff;
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 9px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .ghost-btn:hover { background: #dbeafe; }
+
+    .hero {
+      position: relative;
+      background: linear-gradient(95deg, #dceeff 0%, #eaf4ff 52%, rgba(220, 238, 255, 0.72) 100%);
+      padding: 40px 24px 48px;
+      border-bottom: 1px solid #bfdbfe;
+      overflow: hidden;
+    }
+    .hero-bg-photo {
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 56%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      z-index: 0;
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 18%, rgba(0,0,0,1) 42%);
+      mask-image: linear-gradient(to right, transparent 0%, rgba(0,0,0,0.45) 18%, rgba(0,0,0,1) 42%);
+    }
+    .hero-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 24px;
+      align-items: center;
+      position: relative;
+      z-index: 2;
+    }
+    .hero-copy { animation: fadeUp 0.55s ease both; }
+    .hero-title {
+      margin: 0;
+      font-size: clamp(32px, 4.4vw, 52px);
+      line-height: 1.08;
+      font-weight: 900;
+      color: var(--navy);
+    }
+    .underline-gold { display: inline-block; position: relative; }
+    .underline-gold::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0; bottom: -4px;
+      height: 6px;
+      border-radius: 999px;
+      background: var(--gold);
+    }
+    .hero-sub {
+      margin: 14px 0 18px;
+      font-size: 16px;
+      color: #1e293b;
+      max-width: 560px;
+    }
+    .checks {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--navy);
+    }
+    .check-badge { display: inline-flex; align-items: center; gap: 7px; }
+    .check-circle {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--green); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px;
+    }
+
+    .search-box {
+      background: #ffffff;
+      border: 2px solid #93c5fd;
+      border-radius: 999px;
+      padding: 6px 6px 6px 18px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 12px 28px rgba(0, 82, 204, 0.14);
+      max-width: 650px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      flex: 1;
+      min-width: 140px;
+      font-size: 14px;
+      color: var(--text);
+      background: transparent;
+    }
+    .divider-v { width: 1px; height: 26px; background: #cbd5e1; }
+    .search-box select {
+      border: none;
+      outline: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--navy);
+      background: transparent;
+      cursor: pointer;
+      padding-right: 6px;
+    }
+    .search-submit {
+      background: linear-gradient(135deg, #0052cc, #003d99);
+      color: #fff;
+      border: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .search-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 18px rgba(0, 82, 204, 0.3);
+    }
+
+    .hero-visual {
+      position: relative;
+      display: flex;
+      justify-content: flex-end;
+      align-items: flex-start;
+      min-height: 290px;
+      animation: fadeUp 0.7s ease both;
+    }
+    .plane-float {
+      font-size: 34px;
+      animation: floatPlane 3.5s ease-in-out infinite;
+      filter: drop-shadow(0 6px 10px rgba(11, 37, 89, 0.25));
+      margin-top: 8px;
+      margin-right: 12px;
+    }
+
+    .features-strip {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      padding: 18px 24px;
+    }
+    .features-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+    .feat-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .feat-item:hover { transform: translateY(-2px); background: #f8fafc; }
+    .feat-icon {
+      width: 40px; height: 40px; border-radius: 10px;
+      background: #eff6ff; color: var(--blue);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .feat-title { font-size: 14px; font-weight: 800; color: var(--navy); }
+    .feat-sub { font-size: 12px; color: var(--muted); }
+
+    .section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 34px 24px;
+    }
+    .section-heading-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .section-heading-row::before,
+    .section-heading-row::after {
+      content: "";
+      flex: 1;
+      max-width: 240px;
+      height: 2px;
+      background: #93c5fd;
+    }
+    .section-heading-row h2 {
+      margin: 0;
+      font-size: clamp(22px, 2.8vw, 30px);
+      font-weight: 900;
+      color: var(--navy);
+    }
+    .section-heading-row h2 span { color: var(--blue); }
+
+    .countries-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 16px;
+      align-items: stretch;
+    }
+    .country-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 16px;
+      overflow: hidden;
+      text-align: center;
+      box-shadow: var(--card-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      animation: fadeUp 0.55s ease both;
+      animation-delay: calc(var(--i, 0) * 60ms);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .country-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 18px 34px rgba(11, 37, 89, 0.14);
+      border-color: #60a5fa;
+    }
+    .country-thumb {
+      height: 112px;
+      background: linear-gradient(135deg, #1d4ed8, #0284c7);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 24px;
+    }
+    .country-thumb::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(9, 30, 71, 0.55), rgba(9, 30, 71, 0.08));
+      z-index: 1;
+    }
+    .country-thumb img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .country-card:hover .country-thumb img { transform: scale(1.06); }
+    .country-thumb-overlay {
+      position: relative;
+      z-index: 2;
+      color: #fff;
+      font-weight: 800;
+      font-size: 13px;
+      text-shadow: 0 2px 8px rgba(0,0,0,0.55);
+    }
+    .country-body {
+      padding: 0 12px 16px;
+      margin-top: -18px;
+      position: relative;
+      z-index: 3;
+    }
+    .flag-circle {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: #fff;
+      border: 2px solid #fff;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .country-name { margin: 6px 0 2px; font-size: 17px; font-weight: 800; color: var(--navy); }
+    .country-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 12px; }
+    .view-jobs-btn {
+      background: linear-gradient(135deg, #0b2559, #0052cc);
+      color: #fff;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .view-jobs-btn:hover {
+      transform: scale(1.04);
+      box-shadow: 0 8px 16px rgba(0, 82, 204, 0.28);
+    }
+
+    .cta-promo-card {
+      background: linear-gradient(160deg, #091e47 0%, #0f357a 65%, #1649a3 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 14px 28px rgba(9, 30, 71, 0.24);
+      animation: fadeUp 0.65s ease both;
+    }
+    .cta-promo-plane { font-size: 28px; animation: floatPlane 3s ease-in-out infinite; }
+    .cta-promo-card h3 { margin: 8px 0 4px; font-size: 19px; line-height: 1.25; }
+    .cta-promo-card .today-word { color: var(--gold); font-size: 23px; font-weight: 900; display: block; margin-top: 2px; }
+    .apply-gold-btn {
+      background: var(--gold);
+      color: #0f172a;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 13.5px;
+      cursor: pointer;
+      margin-top: 12px;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      animation: pulseSoft 2.4s infinite;
+    }
+    .apply-gold-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(245, 183, 0, 0.4); }
+
+    .jobs-feed-wrap {
+      background: #f8fafc;
+      border-top: 1px solid #e2e8f0;
+      padding: 34px 24px 50px;
+    }
+    .jobs-feed-inner { max-width: 1280px; margin: 0 auto; }
+    .feed-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .sync-now-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .sync-now-btn:hover { background: var(--blue-dark); transform: translateY(-1px); }
+    .notice-bar {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+      padding: 11px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+    .filter-toolbar {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      align-items: end;
+    }
+    .filter-control label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 5px;
+    }
+    .filter-control select,
+    .filter-control input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13.5px;
+      background: #fff;
+      color: var(--text);
+    }
+    .job-row-card {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .job-row-card:hover { transform: translateY(-3px); box-shadow: 0 12px 24px rgba(15, 23, 42, 0.08); }
+    .job-row-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: center; }
+    .job-row-title { margin: 0; font-size: 18px; }
+    .job-row-title a { color: var(--navy); text-decoration: none; }
+    .job-row-title a:hover { color: var(--blue); }
+    .badge-country {
+      background: #eff6ff; color: var(--blue); border: 1px solid #bfdbfe;
+      padding: 4px 11px; border-radius: 999px; font-size: 12px; font-weight: 700;
+    }
+    .save-job-btn {
+      background: #f8fafc;
+      color: var(--navy);
+      border: 1px solid #cbd5e1;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .save-job-btn.saved {
+      background: #fef9c3;
+      color: #854d0e;
+      border-color: #facc15;
+    }
+    .pagination-bar {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 22px;
+    }
+    .page-btn {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 13.5px;
+      text-decoration: none;
+    }
+    .page-btn.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: var(--blue);
+    }
+    .page-btn:hover { background: #eff6ff; }
+    .page-btn.active:hover { background: var(--blue-dark); }
+
+    .info-footer {
+      background: var(--navy);
+      color: #e2e8f0;
+      padding: 36px 24px;
+    }
+    .info-footer-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 24px;
+    }
+    .info-footer h4 { margin: 0 0 10px; color: #fff; font-size: 16px; }
+    .info-footer p, .info-footer a { margin: 0 0 8px; font-size: 13.5px; color: #cbd5e1; text-decoration: none; }
+    .info-footer a:hover { color: var(--gold); }
+
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 460px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      animation: fadeUp 0.25s ease both;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+    .modal-head h3 { margin: 0; font-size: 20px; color: var(--navy); }
+    .close-modal { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 700; }
+    .tab-row { display: flex; gap: 8px; margin-bottom: 16px; }
+    .tab-btn { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid #cbd5e1; background: #f8fafc; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+    .field-group { margin-bottom: 12px; }
+    .field-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+    .field-group input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
+
+    @media (max-width: 1120px) {
+      .countries-grid { grid-template-columns: repeat(3, 1fr); }
+    }
+    @media (max-width: 860px) {
+      .hero-inner { grid-template-columns: 1fr; }
+      .hero-bg-photo { width: 100%; opacity: 0.22; }
+      .features-inner { grid-template-columns: repeat(2, 1fr); }
+      .filter-toolbar { grid-template-columns: repeat(2, 1fr); }
+      .info-footer-inner { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      .countries-grid { grid-template-columns: 1fr; }
+      .features-inner { grid-template-columns: 1fr; }
+      .filter-toolbar { grid-template-columns: 1fr; }
+      .search-box { flex-direction: column; border-radius: 18px; padding: 12px; }
+      .divider-v { display: none; }
+      .search-submit { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <%
+    const safeEmail = (typeof contact !== 'undefined' && contact && contact.email) ? contact.email : 'support@globalcareerhub.com';
+    const safeWhatsapp = (typeof contact !== 'undefined' && contact && contact.whatsapp) ? contact.whatsapp : '923001234567';
+    const encodedEmail = Buffer.from(String(safeEmail)).toString('base64');
+    const encodedWhatsapp = Buffer.from(String(safeWhatsapp)).toString('base64');
+  %>
+
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-left">
+        <a href="#" id="topEmailLink" data-b64="<%= encodedEmail %>" rel="nofollow noopener">&#9993; Loading email...</a>
+        <a href="#" id="topWhatsappLink" data-b64="<%= encodedWhatsapp %>" target="_blank" rel="nofollow noopener noreferrer">&#128172; WhatsApp Support</a>
+        <span>&#127760; 24/7 Support</span>
+      </div>
+      <div class="topbar-right">
+        <a class="social-dot" href="#contact-footer" title="Facebook">f</a>
+        <a class="social-dot" href="#contact-footer" title="LinkedIn">in</a>
+        <a class="social-dot" href="#jobs-section" title="YouTube">&#9654;</a>
+        <a class="social-dot" id="topWaBadge" href="#contact-footer" title="WhatsApp">W</a>
+      </div>
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <div class="brand-mark">&#9992;</div>
+        <div>
+          <div class="brand-name">Global<span>Career</span> Hub</div>
+          <div class="brand-tag">Your Dream Job Abroad</div>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link active" href="/">Home</a>
+
+        <div class="nav-item" id="jobsDropdown">
+          <button type="button" class="nav-btn" onclick="toggleDropdown('jobsDropdown')">Jobs &#9662;</button>
+          <div class="dropdown-menu">
+            <a class="dropdown-item" href="/#jobs-section">All Overseas Jobs</a>
+            <a class="dropdown-item" href="/?q=Engineer#jobs-section">Engineering &amp; IT</a>
+            <a class="dropdown-item" href="/?q=Nurse#jobs-section">Healthcare &amp; Nursing</a>
+            <button type="button" class="dropdown-item" onclick="focusSyncKey()">&#8635; Sync Latest Jobs</button>
+          </div>
+        </div>
+
+        <div class="nav-item" id="countriesDropdown">
+          <button type="button" class="nav-btn" onclick="toggleDropdown('countriesDropdown')">Countries &#9662;</button>
+          <div class="dropdown-menu">
+            <% countries.forEach(c => { %>
+              <a class="dropdown-item" href="/?country=<%= c.code.toUpperCase() %>#jobs-section"><%= c.flag %> <%= c.name %></a>
+            <% }) %>
+          </div>
+        </div>
+
+        <div class="nav-item" id="guidesDropdown">
+          <button type="button" class="nav-btn" onclick="toggleDropdown('guidesDropdown')">Guides &#9662;</button>
+          <div class="dropdown-menu">
+            <button type="button" class="dropdown-item" onclick="openGuideModal('work-visa')">Work Visa &amp; Sponsorship</button>
+            <button type="button" class="dropdown-item" onclick="openGuideModal('intl-cv')">International CV Checklist</button>
+            <button type="button" class="dropdown-item" onclick="openGuideModal('interview')">Overseas Interview Prep</button>
+          </div>
+        </div>
+
+        <a class="nav-link" href="#about-footer">About Us</a>
+        <a class="nav-link" href="#contact-footer">Contact</a>
+      </div>
+
+      <div class="auth-group" id="authArea">
+        <% if (currentUser) { %>
+          <a class="ghost-btn" href="/?saved=1#jobs-section">Saved (<span id="savedCount"><%= savedJobIds.length %></span>)</a>
+          <span style="font-size:13px;font-weight:700;color:var(--navy);"><%= currentUser.name %></span>
+          <button type="button" class="ghost-btn" onclick="logoutUser()">Logout</button>
+        <% } else { %>
+          <button type="button" class="auth-btn" onclick="openAuthModal('register')">
+            <span>&#128100;</span>
+            <span>Register / Login</span>
+          </button>
+        <% } %>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <img
+      src="/images/hero.jpg"
+      alt="Dream job abroad traveler with passport and world landmarks"
+      class="hero-bg-photo"
+      onerror="this.style.display='none'"
+    />
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1 class="hero-title">
+          Get Your Dream<br />
+          <span class="underline-gold">Job Abroad!</span>
+        </h1>
+        <p class="hero-sub">
+          Explore verified overseas job opportunities in top countries like UAE, Canada, UK, USA, Australia and more.
+        </p>
+
+        <div class="checks">
+          <span class="check-badge"><span class="check-circle">&#10003;</span> 100% Genuine Jobs</span>
+          <span class="check-badge"><span class="check-circle">&#10003;</span> Easy Application</span>
+          <span class="check-badge"><span class="check-circle">&#10003;</span> Expert Guidance</span>
+        </div>
+
+        <form class="search-box" method="GET" action="/">
+          <span style="font-size:17px;color:#64748b;">&#128269;</span>
+          <input
+            type="text"
+            name="q"
+            placeholder="Search Jobs (e.g. Software Engineer, Nurse, Driver...)"
+            value="<%= filters.q %>"
+          />
+          <div class="divider-v"></div>
+          <span style="color:#0052cc;">&#128205;</span>
+          <select name="country">
+            <option value="">Select Country</option>
+            <% countries.forEach(c => { %>
+              <option value="<%= c.code.toUpperCase() %>" <%= filters.country === c.code.toUpperCase() ? 'selected' : '' %>>
+                <%= c.name %>
+              </option>
+            <% }) %>
+          </select>
+          <button type="submit" class="search-submit">Search Jobs &rarr;</button>
+        </form>
+      </div>
+
+      <div class="hero-visual">
+        <div class="plane-float">&#9992;</div>
+      </div>
+    </div>
+  </header>
+
+  <section class="features-strip">
+    <div class="features-inner">
+      <div class="feat-item">
+        <div class="feat-icon">&#127760;</div>
+        <div>
+          <div class="feat-title">Global Opportunities</div>
+          <div class="feat-sub">Worldwide Jobs</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon" style="color:#16a34a;background:#dcfce7;">&#10003;</div>
+        <div>
+          <div class="feat-title">Trusted Platform</div>
+          <div class="feat-sub">Safe &amp; Secure</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">&#127911;</div>
+        <div>
+          <div class="feat-title">Professional Support</div>
+          <div class="feat-sub">Anytime, Anywhere</div>
+        </div>
+      </div>
+      <div class="feat-item">
+        <div class="feat-icon">&#128200;</div>
+        <div>
+          <div class="feat-title">Build a Better Future</div>
+          <div class="feat-sub">Grow Your Career</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="countries-section">
+    <div class="section-heading-row">
+      <h2>Top Countries for <span>Overseas Jobs</span></h2>
+    </div>
+
+    <%
+      const imageMap = {
+        ae: '/images/uae.jpg',
+        ca: '/images/canada.jpg',
+        gb: '/images/uk.jpg',
+        us: '/images/usa.jpg',
+        au: '/images/Australia.png'
+      };
+      const savedSet = new Set(savedJobIds || []);
+    %>
+
+    <div class="countries-grid">
+      <% countries.forEach((c, index) => {
+        const imgSrc = imageMap[(c.code || '').toLowerCase()] || c.img;
+      %>
+        <article class="country-card" style="--i:<%= index %>;">
+          <div>
+            <div class="country-thumb">
+              <img
+                src="<%= imgSrc %>"
+                alt="<%= c.name %> skyline"
+                onerror="this.style.display='none'"
+              />
+              <span class="country-thumb-overlay"><%= c.name %></span>
+            </div>
+            <div class="country-body">
+              <div class="flag-circle"><%= c.flag %></div>
+              <h3 class="country-name"><%= c.name %></h3>
+              <div class="country-sub"><%= c.subtitle %></div>
+            </div>
+          </div>
+          <div style="padding: 0 12px 16px;">
+            <a class="view-jobs-btn" href="/?country=<%= c.code.toUpperCase() %>#jobs-section">
+              View Jobs &rarr;
+            </a>
+          </div>
+        </article>
+      <% }) %>
+
+      <aside class="cta-promo-card">
+        <div>
+          <div class="cta-promo-plane">&#9992;</div>
+          <h3>
+            Start Your<br />
+            International Career
+            <span class="today-word">Today!</span>
+          </h3>
+        </div>
+        <button type="button" class="apply-gold-btn" onclick="openAuthModal('register')">
+          Apply Now &rarr;
+        </button>
+      </aside>
+    </div>
+  </section>
+
+  <section class="jobs-feed-wrap" id="jobs-section">
+    <div class="jobs-feed-inner">
+      <div class="feed-header">
+        <div>
+          <h2 style="margin:0;color:var(--navy);">
+            <% if (filters.saved === '1') { %>
+              My Saved Jobs (<%= totalJobs %>)
+            <% } else if (filters.country) { %>
+              <%= filters.country %> Overseas Jobs (<%= totalJobs %>)
+            <% } else if (filters.q) { %>
+              Search Results for "<%= filters.q %>" (<%= totalJobs %>)
+            <% } else { %>
+              Latest Overseas Jobs (<%= totalJobs %>)
+            <% } %>
+          </h2>
+          <p style="margin:4px 0 0;color:var(--muted);font-size:13.5px;">
+            Showing page <strong><%= currentPage %></strong> of <strong><%= totalPages %></strong> &bull; Automatically synced every 6 hours
+          </p>
+        </div>
+
+        <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+          <% if (hasActiveFilter) { %>
+            <a href="/" style="text-decoration:none;font-weight:700;color:var(--blue);font-size:13.5px;">Reset Filters</a>
+          <% } %>
+          <form id="syncForm" action="/sync" method="POST" style="display:flex;gap:8px;align-items:center;">
+            <input
+              type="password"
+              name="adminKey"
+              id="adminKeyInput"
+              placeholder="Admin Sync Key"
+              required
+              style="padding:9px 12px;border:1px solid #cbd5e1;border-radius:10px;font-size:13px;width:155px;"
+            />
+            <button type="submit" class="sync-now-btn">&#8635; Sync New Jobs</button>
+          </form>
+        </div>
+      </div>
+
+      <% if (synced) { %>
+        <div class="notice-bar">&#10003; Latest overseas jobs synced successfully!</div>
+      <% } %>
+
+      <form class="filter-toolbar" method="GET" action="/">
+        <% if (filters.q) { %>
+          <input type="hidden" name="q" value="<%= filters.q %>" />
+        <% } %>
+        <% if (filters.country) { %>
+          <input type="hidden" name="country" value="<%= filters.country %>" />
+        <% } %>
+        <% if (filters.saved === '1') { %>
+          <input type="hidden" name="saved" value="1" />
+        <% } %>
+
+        <div class="filter-control">
+          <label for="categoryFilter">Category</label>
+          <select id="categoryFilter" name="category" onchange="this.form.submit()">
+            <option value="">All Categories</option>
+            <% categories.forEach(cat => { %>
+              <option value="<%= cat %>" <%= filters.category === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="filter-control">
+          <label for="minSalaryFilter">Minimum Salary</label>
+          <select id="minSalaryFilter" name="minSalary" onchange="this.form.submit()">
+            <option value="">Any Salary</option>
+            <option value="20000" <%= filters.minSalary === '20000' ? 'selected' : '' %>>20,000+</option>
+            <option value="40000" <%= filters.minSalary === '40000' ? 'selected' : '' %>>40,000+</option>
+            <option value="60000" <%= filters.minSalary === '60000' ? 'selected' : '' %>>60,000+</option>
+            <option value="80000" <%= filters.minSalary === '80000' ? 'selected' : '' %>>80,000+</option>
+          </select>
+        </div>
+
+        <div class="filter-control">
+          <label for="sortFilter">Sort By</label>
+          <select id="sortFilter" name="sort" onchange="this.form.submit()">
+            <option value="newest" <%= filters.sort === 'newest' ? 'selected' : '' %>>Newest First</option>
+            <option value="salary_high" <%= filters.sort === 'salary_high' ? 'selected' : '' %>>Highest Salary</option>
+            <option value="title_asc" <%= filters.sort === 'title_asc' ? 'selected' : '' %>>Job Title (A-Z)</option>
+          </select>
+        </div>
+
+        <div class="filter-control">
+          <button type="submit" class="sync-now-btn" style="width:100%;">Apply Filters</button>
+        </div>
+      </form>
+
+      <% if (!jobs || jobs.length === 0) { %>
+        <div class="job-row-card" style="text-align:center;padding:28px;">
+          <p style="margin:0 0 10px;font-weight:700;color:var(--navy);">No matching overseas jobs found.</p>
+          <a href="/" class="ghost-btn">Show All Jobs</a>
+        </div>
+      <% } else { %>
+        <% jobs.forEach(job => {
+          const isSaved = savedSet.has(String(job.id));
+        %>
+          <article class="job-row-card">
+            <div class="job-row-top">
+              <h3 class="job-row-title">
+                <a href="/job/<%= encodeURIComponent(job.id) %>"><%= job.title %></a>
+              </h3>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <span class="badge-country"><%= job.countryName || job.countryCode %></span>
+                <button
+                  type="button"
+                  class="save-job-btn <%= isSaved ? 'saved' : '' %>"
+                  onclick="toggleSaveJob('<%= job.id %>', this)"
+                >
+                  <%= isSaved ? '&#9733; Saved' : '&#9734; Save Job' %>
+                </button>
+              </div>
+            </div>
+            <p style="margin:6px 0;color:var(--muted);font-size:13.5px;">
+              <strong><%= job.company %></strong> &bull; <%= job.location %> &bull; <%= job.category || 'General' %>
+              <% if (job.salaryMin || job.salaryMax) { %>
+                &bull; <strong>Salary:</strong>
+                <%= job.salaryMin ? Number(job.salaryMin).toLocaleString() : '' %>
+                <%= (job.salaryMin && job.salaryMax) ? ' - ' : '' %>
+                <%= job.salaryMax ? Number(job.salaryMax).toLocaleString() : '' %>
+              <% } %>
+            </p>
+            <p style="margin:8px 0 0;color:#334155;font-size:14px;">
+              <%= String(job.description || '').slice(0, 210) %><%= String(job.description || '').length > 210 ? '...' : '' %>
+            </p>
+          </article>
+        <% }) %>
+      <% } %>
+
+      <% if (totalPages > 1) {
+        const params = new URLSearchParams();
+        if (filters.q) params.set('q', filters.q);
+        if (filters.country) params.set('country', filters.country);
+        if (filters.category) params.set('category', filters.category);
+        if (filters.minSalary) params.set('minSalary', filters.minSalary);
+        if (filters.sort && filters.sort !== 'newest') params.set('sort', filters.sort);
+        if (filters.saved === '1') params.set('saved', '1');
+      %>
+        <div class="pagination-bar">
+          <% if (currentPage > 1) {
+            params.set('page', String(currentPage - 1));
+          %>
+            <a class="page-btn" href="/?<%= params.toString() %>#jobs-section">&larr; Prev</a>
+          <% } %>
+
+          <% for (let p = 1; p <= totalPages; p++) {
+            params.set('page', String(p));
+          %>
+            <a class="page-btn <%= p === currentPage ? 'active' : '' %>" href="/?<%= params.toString() %>#jobs-section"><%= p %></a>
+          <% } %>
+
+          <% if (currentPage < totalPages) {
+            params.set('page', String(currentPage + 1));
+          %>
+            <a class="page-btn" href="/?<%= params.toString() %>#jobs-section">Next &rarr;</a>
+          <% } %>
+        </div>
+      <% } %>
+    </div>
+  </section>
+
+  <footer class="info-footer">
+    <div class="info-footer-inner">
+      <div id="about-footer">
+        <h4>About GlobalCareer Hub</h4>
+        <p>Connecting job seekers with international opportunities across UAE, Canada, UK, USA, Australia, and beyond.</p>
+      </div>
+      <div>
+        <h4>Quick Links</h4>
+        <p><a href="/">Home</a> &bull; <a href="/#jobs-section">Overseas Jobs</a> &bull; <a href="/sitemap.xml">Sitemap</a></p>
+      </div>
+      <div id="contact-footer">
+        <h4>Support &amp; Contact</h4>
+        <p><a href="#" id="footerEmailLink" data-b64="<%= encodedEmail %>" rel="nofollow noopener">Loading email...</a></p>
+        <p><a href="#" id="footerWhatsappLink" data-b64="<%= encodedWhatsapp %>" target="_blank" rel="nofollow noopener noreferrer">WhatsApp Support</a></p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Auth Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="authModalTitle">Create Account</h3>
+        <button type="button" class="close-modal" onclick="closeAuthModal()">&times;</button>
+      </div>
+
+      <div class="tab-row">
+        <button type="button" class="tab-btn active" id="tabRegister" onclick="switchAuthTab('register')">Register</button>
+        <button type="button" class="tab-btn" id="tabLogin" onclick="switchAuthTab('login')">Login</button>
+      </div>
+
+      <div id="authMsg" style="font-size:13px;margin-bottom:10px;color:#b91c1c;"></div>
+
+      <form id="registerForm" onsubmit="submitRegister(event)">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" id="regName" required placeholder="Your full name" />
+        </div>
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="regEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="field-group">
+          <label>Password (min 6 chars)</label>
+          <input type="password" id="regPassword" required minlength="6" placeholder="••••••••" />
+        </div>
+        <div class="field-group">
+          <label>Preferred Country (optional)</label>
+          <input type="text" id="regCountry" placeholder="e.g. UAE, Canada, UK" />
+        </div>
+        <button type="submit" class="auth-btn" style="width:100%;justify-content:center;">Create Account &amp; Enable Alerts</button>
+      </form>
+
+      <form id="loginForm" style="display:none;" onsubmit="submitLogin(event)">
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" id="loginEmail" required placeholder="you@example.com" />
+        </div>
+        <div class="field-group">
+          <label>Password</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••" />
+        </div>
+        <button type="submit" class="auth-btn" style="width:100%;justify-content:center;">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Guide Modal -->
+  <div class="modal-backdrop" id="guideModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="guideTitle">Career Guide</h3>
+        <button type="button" class="close-modal" onclick="closeGuideModal()">&times;</button>
+      </div>
+      <div id="guideBody" style="font-size:14px;line-height:1.6;color:#334155;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function hydrateContactLinks() {
+      const emailEl = document.getElementById('topEmailLink');
+      const waEl = document.getElementById('topWhatsappLink');
+      const footerEmail = document.getElementById('footerEmailLink');
+      const footerWa = document.getElementById('footerWhatsappLink');
+      const topWaBadge = document.getElementById('topWaBadge');
+
+      if (emailEl && emailEl.dataset.b64) {
+        const email = atob(emailEl.dataset.b64);
+        emailEl.innerHTML = '&#9993; ' + email;
+        emailEl.href = 'mailto:' + email;
+        if (footerEmail) {
+          footerEmail.textContent = email;
+          footerEmail.href = 'mailto:' + email;
+        }
+      }
+
+      if (waEl && waEl.dataset.b64) {
+        const wa = atob(waEl.dataset.b64).replace(/\D/g, '');
+        const waUrl = 'https://wa.me/' + wa;
+        waEl.href = waUrl;
+        if (footerWa) footerWa.href = waUrl;
+        if (topWaBadge) {
+          topWaBadge.href = waUrl;
+          topWaBadge.target = '_blank';
+          topWaBadge.rel = 'noopener noreferrer';
+        }
+      }
+    })();
+
+    function toggleDropdown(id) {
+      document.querySelectorAll('.nav-item').forEach((item) => {
+        if (item.id === id) item.classList.toggle('open');
+        else item.classList.remove('open');
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('.nav-item')) {
+        document.querySelectorAll('.nav-item').forEach((item) => item.classList.remove('open'));
+      }
+    });
+
+    function focusSyncKey() {
+      const input = document.getElementById('adminKeyInput');
+      if (input) {
+        input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        setTimeout(() => input.focus(), 300);
+      }
+    }
+
+    function openAuthModal(mode) {
+      document.getElementById('authModal').classList.add('open');
+      switchAuthTab(mode || 'register');
+    }
+
+    function closeAuthModal() {
+      document.getElementById('authModal').classList.remove('open');
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    function switchAuthTab(mode) {
+      const isReg = mode === 'register';
+      document.getElementById('authModalTitle').textContent = isReg ? 'Create Account' : 'Login';
+      document.getElementById('tabRegister').classList.toggle('active', isReg);
+      document.getElementById('tabLogin').classList.toggle('active', !isReg);
+      document.getElementById('registerForm').style.display = isReg ? 'block' : 'none';
+      document.getElementById('loginForm').style.display = isReg ? 'none' : 'block';
+      document.getElementById('authMsg').textContent = '';
+    }
+
+    async function submitRegister(e) {
+      e.preventDefault();
+      const msgEl = document.getElementById('authMsg');
+      msgEl.textContent = '';
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: document.getElementById('regName').value,
+            email: document.getElementById('regEmail').value,
+            password: document.getElementById('regPassword').value,
+            targetCountry: document.getElementById('regCountry').value,
+            jobAlerts: true
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          msgEl.textContent = data.message || 'Registration failed.';
+          return;
+        }
+        window.location.reload();
+      } catch {
+        msgEl.textContent = 'Network error. Please try again.';
+      }
+    }
+
+    async function submitLogin(e) {
+      e.preventDefault();
+      const msgEl = document.getElementById('authMsg');
+      msgEl.textContent = '';
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('loginEmail').value,
+            password: document.getElementById('loginPassword').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          msgEl.textContent = data.message || 'Login failed.';
+          return;
+        }
+        window.location.reload();
+      } catch {
+        msgEl.textContent = 'Network error. Please try again.';
+      }
+    }
+
+    async function logoutUser() {
+      await fetch('/api/auth/logout', { method: 'POST' });
+      window.location.reload();
+    }
+
+    async function toggleSaveJob(jobId, btnEl) {
+      try {
+        const res = await fetch('/api/saved-jobs/toggle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ jobId })
+        });
+        const data = await res.json();
+        if (res.status === 401) {
+          openAuthModal('login');
+          return;
+        }
+        if (data.success) {
+          btnEl.classList.toggle('saved', data.saved);
+          btnEl.innerHTML = data.saved ? '&#9733; Saved' : '&#9734; Save Job';
+          const countEl = document.getElementById('savedCount');
+          if (countEl && Array.isArray(data.savedJobIds)) {
+            countEl.textContent = String(data.savedJobIds.length);
+          }
+        }
+      } catch {
+        alert('Could not update saved job.');
+      }
+    }
+
+    const GUIDES = {
+      'work-visa': {
+        title: 'Work Visa & Sponsorship Basics',
+        body: '<p>Always verify employer legitimacy, check official immigration portals, and never pay unverified upfront recruitment fees.</p>'
+      },
+      'intl-cv': {
+        title: 'International CV Checklist',
+        body: '<p>Keep your CV clear (1–2 pages), highlight measurable achievements, include valid contact info, and tailor keywords to the job role.</p>'
+      },
+      'interview': {
+        title: 'Overseas Interview Prep',
+        body: '<p>Check time zones carefully, prepare examples of past work, and ask clear questions about role expectations and relocation timelines.</p>'
+      }
+    };
+
+    function openGuideModal(key) {
+      const g = GUIDES[key];
+      if (!g) return;
+      document.getElementById('guideTitle').textContent = g.title;
+      document.getElementById('guideBody').innerHTML = g.body;
+      document.getElementById('guideModal').classList.add('open');
+    }
+
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.remove('open');
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= job.title %> — <%= job.countryName %> | GlobalCareer Hub</title>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org/",
+    "@type": "JobPosting",
+    "title": <%- JSON.stringify(job.title) %>,
+    "description": <%- JSON.stringify(job.description) %>,
+    "datePosted": <%- JSON.stringify(job.createdAt) %>,
+    "hiringOrganization": {
+      "@type": "Organization",
+      "name": <%- JSON.stringify(job.company) %>
+    },
+    "jobLocation": {
+      "@type": "Place",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": <%- JSON.stringify(job.location) %>,
+        "addressCountry": <%- JSON.stringify(job.countryCode) %>
+      }
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --navy: #0b2559;
+      --blue: #0052cc;
+      --blue-dark: #003d99;
+      --gold: #f5b700;
+      --green: #16a34a;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #eef6ff 0%, #f8fafc 55%, #e0efff 100%);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: linear-gradient(90deg, #071b42 0%, #0b2b6b 100%);
+      color: #fff;
+      font-size: 12.5px;
+      padding: 7px 24px;
+    }
+    .topbar-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Navbar */
+    .navbar {
+      background: #ffffff;
+      border-bottom: 1px solid #e2e8f0;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .nav-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 10px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    .brand-mark {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: linear-gradient(135deg, #0052cc, #0ea5e9);
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 19px; font-weight: 800;
+    }
+    .brand-name { font-size: 20px; font-weight: 800; color: var(--navy); line-height: 1.05; }
+    .brand-name span { color: var(--blue); }
+    .brand-tag { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+    .nav-links { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .nav-link {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+    }
+    .nav-link:hover { background: #eff6ff; color: var(--blue); }
+
+    .auth-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .auth-btn:hover { background: var(--blue-dark); transform: translateY(-2px); }
+
+    /* Detail Card */
+    .page-wrap {
+      max-width: 900px;
+      margin: 32px auto 50px;
+      padding: 0 20px;
+    }
+    .detail-card {
+      background: #ffffff;
+      border: 1px solid #dbeafe;
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 16px 38px rgba(11, 37, 89, 0.09);
+      animation: fadeUp 0.45s ease both;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--blue);
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+      margin-bottom: 18px;
+      transition: transform 0.2s ease;
+    }
+    .back-link:hover { transform: translateX(-4px); }
+
+    .top-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    h1 {
+      margin: 0 0 10px;
+      font-size: clamp(22px, 3vw, 30px);
+      color: var(--navy);
+      line-height: 1.2;
+    }
+    .country-badge {
+      background: #eff6ff;
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .meta-line {
+      color: var(--muted);
+      font-size: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .desc-box {
+      white-space: pre-line;
+      line-height: 1.75;
+      color: #1e293b;
+      font-size: 15px;
+    }
+
+    .actions-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+      padding-top: 20px;
+      border-top: 1px solid #e2e8f0;
+    }
+    .apply-btn {
+      background: linear-gradient(135deg, #16a34a, #15803d);
+      color: #fff;
+      text-decoration: none;
+      padding: 12px 24px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 14px;
+      box-shadow: 0 8px 18px rgba(22, 163, 74, 0.25);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .apply-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 24px rgba(22, 163, 74, 0.35);
+    }
+    .secondary-btn {
+      background: #eff6ff;
+      color: var(--navy);
+      border: 1px solid #bfdbfe;
+      padding: 12px 20px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.2s ease;
+    }
+    .secondary-btn:hover { background: #dbeafe; transform: translateY(-1px); }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      border-radius: 18px;
+      max-width: 440px;
+      width: 100%;
+      padding: 24px;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      animation: fadeUp 0.25s ease both;
+    }
+    .modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-head h3 { margin: 0; font-size: 19px; color: var(--navy); }
+    .close-modal { background: #f1f5f9; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-weight: 700; }
+    .field-group { margin-bottom: 12px; }
+    .field-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
+    .field-group input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <span>&#9993; info@globalcareerhub.com &nbsp;|&nbsp; &#9742; +92 300 123 4567</span>
+      <span>&#127760; 24/7 Candidate Support</span>
+    </div>
+  </div>
+
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <div class="brand-mark">&#9992;</div>
+        <div>
+          <div class="brand-name">Global<span>Career</span> Hub</div>
+          <div class="brand-tag">Your Dream Job Abroad</div>
+        </div>
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/#jobs-section">Jobs</a>
+        <a class="nav-link" href="/#countries-section">Countries</a>
+        <a class="nav-link" href="/#about-footer">About Us</a>
+        <a class="nav-link" href="/#contact-footer">Contact</a>
+      </div>
+
+      <button type="button" class="auth-btn" onclick="openModal('authModal')">
+        &#128100; Register / Login
+      </button>
+    </div>
+  </nav>
+
+  <main class="page-wrap">
+    <article class="detail-card">
+      <a class="back-link" href="/#jobs-section">&larr; Back to Overseas Jobs</a>
+
+      <div class="top-meta-row">
+        <h1><%= job.title %></h1>
+        <span class="country-badge"><%= job.countryName %></span>
+      </div>
+
+      <div class="meta-line">
+        <strong><%= job.company %></strong> &bull; <%= job.location %> (<%= job.countryName %>) &bull; <%= job.category %>
+      </div>
+
+      <div class="desc-box"><%= job.description %></div>
+
+      <div class="actions-row">
+        <a class="apply-btn" href="<%= job.redirectUrl %>" target="_blank" rel="noopener noreferrer">
+          Apply on Official Source &rarr;
+        </a>
+        <button type="button" class="secondary-btn" onclick="openModal('checklistModal')">
+          Application Checklist
+        </button>
+      </div>
+    </article>
+  </main>
+
+  <!-- Register / Login Modal -->
+  <div class="modal-backdrop" id="authModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Candidate Portal</h3>
+        <button type="button" class="close-modal" onclick="closeModal('authModal')">&#10005;</button>
+      </div>
+      <form onsubmit="saveQuickAlert(event)">
+        <div class="field-group">
+          <label>Full Name</label>
+          <input type="text" placeholder="Your name" required />
+        </div>
+        <div class="field-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="you@example.com" required />
+        </div>
+        <button type="submit" class="apply-btn" style="width:100%;border:none;cursor:pointer;">
+          Save Job Alert
+        </button>
+      </form>
+      <div id="alertMsg" style="margin-top:10px;font-size:13.5px;font-weight:600;color:#15803d;"></div>
+    </div>
+  </div>
+
+  <!-- Checklist Modal -->
+  <div class="modal-backdrop" id="checklistModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3>Before You Apply</h3>
+        <button type="button" class="close-modal" onclick="closeModal('checklistModal')">&#10005;</button>
+      </div>
+      <p style="color:#334155;font-size:14px;line-height:1.65;">
+        1. Review role location and employer requirements for <strong><%= job.countryName %></strong>.<br />
+        2. Keep your updated CV/resume ready.<br />
+        3. Apply directly via the official employer link without paying unauthorized fees.
+      </p>
+      <button type="button" class="secondary-btn" style="width:100%;" onclick="closeModal('checklistModal')">Close</button>
+    </div>
+  </div>
+
+  <script>
+    function openModal(id) {
+      document.getElementById(id).classList.add('open');
+    }
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+    function saveQuickAlert(e) {
+      e.preventDefault();
+      document.getElementById('alertMsg').textContent = 'Job alert saved! You will see updates for similar roles.';
+    }
+  </script>
+</body>
+</html>

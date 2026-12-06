@@ -1,0 +1,578 @@
+require('dotenv').config();
+const express = require('express');
+const session = require('express-session');
+const bcrypt = require('bcryptjs');
+const nodemailer = require('nodemailer');
+const axios = require('axios');
+const cron = require('node-cron');
+const fs = require('fs');
+const path = require('path');
+const { DatabaseSync } = require('node:sqlite');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+const DATA_DIR = path.join(__dirname, 'data');
+const JOBS_FILE = path.join(DATA_DIR, 'jobs.json');
+const DB_FILE = path.join(DATA_DIR, 'portal.db');
+const PUBLIC_DIR = path.join(__dirname, 'public');
+
+if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
+if (!fs.existsSync(JOBS_FILE)) fs.writeFileSync(JOBS_FILE, '[]', 'utf8');
+if (!fs.existsSync(PUBLIC_DIR)) fs.mkdirSync(PUBLIC_DIR, { recursive: true });
+
+// SQLite Database Setup
+const db = new DatabaseSync(DB_FILE);
+db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL,
+    email TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    target_country TEXT DEFAULT '',
+    job_alerts INTEGER DEFAULT 1,
+    created_at TEXT NOT NULL
+  );
+
+  CREATE TABLE IF NOT EXISTS saved_jobs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    job_id TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    UNIQUE(user_id, job_id),
+    FOREIGN KEY(user_id) REFERENCES users(id) ON DELETE CASCADE
+  );
+`);
+
+app.set('view engine', 'ejs');
+app.set('views', path.join(__dirname, 'views'));
+app.use(express.urlencoded({ extended: true }));
+app.use(express.json());
+app.use(express.static(PUBLIC_DIR));
+
+app.use(
+  session({
+    secret: process.env.SESSION_SECRET || 'globalcareer_dev_secret_key',
+    resave: false,
+    saveUninitialized: false,
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    }
+  })
+);
+
+const COUNTRIES = [
+  { code: 'ae', name: 'UAE', subtitle: 'High Salary Jobs', flag: '🇦🇪', img: '/images/uae.jpg' },
+  { code: 'ca', name: 'Canada', subtitle: 'Great Career Growth', flag: '🇨🇦', img: '/images/canada.jpg' },
+  { code: 'gb', name: 'UK', subtitle: 'Skilled Worker Jobs', flag: '🇬🇧', img: '/images/uk.jpg' },
+  { code: 'us', name: 'USA', subtitle: 'Best Opportunities', flag: '🇺🇸', img: '/images/usa.jpg' },
+  { code: 'au', name: 'Australia', subtitle: 'Work & Live Better', flag: '🇦🇺', img: '/images/Australia.png' }
+];
+
+const SITE_CONTACT = {
+  email: process.env.SUPPORT_EMAIL || 'support@globalcareerhub.com',
+  whatsapp: String(process.env.SUPPORT_WHATSAPP || '923154510656').replace(/\D/g, '')
+};
+
+function readJobs() {
+  try {
+    const raw = fs.readFileSync(JOBS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
+function writeJobs(jobs) {
+  fs.writeFileSync(JOBS_FILE, JSON.stringify(jobs, null, 2), 'utf8');
+}
+
+function escapeXml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function getSafeUser(userId) {
+  if (!userId) return null;
+  const user = db
+    .prepare('SELECT id, name, email, target_country, job_alerts, created_at FROM users WHERE id = ?')
+    .get(userId);
+  return user || null;
+}
+
+function getUserSavedJobIds(userId) {
+  if (!userId) return [];
+  const rows = db.prepare('SELECT job_id FROM saved_jobs WHERE user_id = ?').all(userId);
+  return rows.map((r) => String(r.job_id));
+}
+
+function createMailTransporter() {
+  if (!process.env.SMTP_HOST || !process.env.SMTP_USER || !process.env.SMTP_PASS) {
+    return null;
+  }
+  return nodemailer.createTransport({
+    host: process.env.SMTP_HOST,
+    port: Number(process.env.SMTP_PORT || 587),
+    secure: Number(process.env.SMTP_PORT || 587) === 465,
+    auth: {
+      user: process.env.SMTP_USER,
+      pass: process.env.SMTP_PASS
+    }
+  });
+}
+
+async function sendNewJobAlerts(freshJobs) {
+  if (!freshJobs || freshJobs.length === 0) return;
+
+  const subscribers = db
+    .prepare('SELECT id, name, email, target_country FROM users WHERE job_alerts = 1')
+    .all();
+
+  if (subscribers.length === 0) return;
+
+  const transporter = createMailTransporter();
+
+  for (const sub of subscribers) {
+    const pref = (sub.target_country || '').trim().toLowerCase();
+    const matched = pref
+      ? freshJobs.filter(
+          (j) =>
+            (j.countryName || '').toLowerCase().includes(pref) ||
+            (j.countryCode || '').toLowerCase() === pref
+        )
+      : freshJobs.slice(0, 5);
+
+    if (matched.length === 0) continue;
+
+    const jobLines = matched
+      .slice(0, 8)
+      .map((j) => `- ${j.title} (${j.company}, ${j.location})`)
+      .join('\n');
+
+    if (!transporter) {
+      console.log(`[Job Alert Preview] To: ${sub.email} | Matched: ${matched.length}\n${jobLines}`);
+      continue;
+    }
+
+    try {
+      await transporter.sendMail({
+        from: process.env.SMTP_FROM || `"GlobalCareer Hub" <${SITE_CONTACT.email}>`,
+        to: sub.email,
+        subject: `${matched.length} New Overseas Job(s) Matching Your Alert`,
+        text: `Hi ${sub.name},\n\nNew overseas jobs matching your preferences have been posted:\n\n${jobLines}\n\nVisit GlobalCareer Hub to view details and apply.`
+      });
+    } catch (err) {
+      console.log(`[Alert Mail Error] ${sub.email}: ${err.message}`);
+    }
+  }
+}
+
+async function fetchAndUpdateJobs() {
+  const appId = process.env.ADZUNA_APP_ID;
+  const appKey = process.env.ADZUNA_APP_KEY;
+
+  if (!appId || !appKey || appId.includes('yahan_apni')) {
+    console.log('[Info] .env mein Adzuna API keys abhi add nahi huin.');
+    return { added: 0, total: readJobs().length };
+  }
+
+  const existing = readJobs();
+  const seenIds = new Set(existing.map((j) => String(j.id)));
+  const freshJobs = [];
+
+  for (const country of COUNTRIES) {
+    try {
+      const url = `https://api.adzuna.com/v1/api/jobs/${country.code}/search/1`;
+      const response = await axios.get(url, {
+        params: {
+          app_id: appId,
+          app_key: appKey,
+          results_per_page: 12,
+          sort_by: 'date'
+        },
+        timeout: 15000
+      });
+
+      const items = (response.data && response.data.results) || [];
+      for (const item of items) {
+        const id = `${country.code}_${item.id}`;
+        if (seenIds.has(id)) continue;
+        seenIds.add(id);
+
+        freshJobs.push({
+          id,
+          title: item.title || 'Overseas Role',
+          company: (item.company && item.company.display_name) || 'Global Employer',
+          location: (item.location && item.location.display_name) || country.name,
+          countryCode: country.code.toUpperCase(),
+          countryName: country.name,
+          category: (item.category && item.category.label) || 'General',
+          salaryMin: item.salary_min || null,
+          salaryMax: item.salary_max || null,
+          description: item.description || 'International job opportunity with verified employer details.',
+          redirectUrl: item.redirect_url || '#',
+          createdAt: item.created || new Date().toISOString()
+        });
+      }
+    } catch (err) {
+      console.log(`[Sync Warning] ${country.name} (${country.code}): ${err.message}`);
+    }
+  }
+
+  if (freshJobs.length > 0) {
+    const updated = [...freshJobs, ...existing].slice(0, 500);
+    writeJobs(updated);
+    console.log(`[Auto-Sync] Added ${freshJobs.length} new jobs. Total: ${updated.length}`);
+    await sendNewJobAlerts(freshJobs);
+    return { added: freshJobs.length, total: updated.length };
+  }
+
+  console.log(`[Auto-Sync] No new jobs added. Total: ${existing.length}`);
+  return { added: 0, total: existing.length };
+}
+
+// Auth Routes
+app.post('/api/auth/register', async (req, res) => {
+  try {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+    const targetCountry = String(req.body.targetCountry || '').trim();
+    const jobAlerts = req.body.jobAlerts === false || req.body.jobAlerts === '0' ? 0 : 1;
+
+    if (!name || !email || password.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Name, valid email, and password (min 6 characters) are required.'
+      });
+    }
+
+    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+    if (existing) {
+      return res.status(409).json({
+        success: false,
+        message: 'An account with this email already exists. Please login.'
+      });
+    }
+
+    const passwordHash = await bcrypt.hash(password, 10);
+    const createdAt = new Date().toISOString();
+
+    const result = db
+      .prepare(
+        `INSERT INTO users (name, email, password_hash, target_country, job_alerts, created_at)
+         VALUES (?, ?, ?, ?, ?, ?)`
+      )
+      .run(name, email, passwordHash, targetCountry, jobAlerts, createdAt);
+
+    req.session.userId = Number(result.lastInsertRowid);
+    const user = getSafeUser(req.session.userId);
+
+    return res.status(201).json({
+      success: true,
+      message: 'Account created successfully! Job alerts are active.',
+      user,
+      savedJobIds: []
+    });
+  } catch (err) {
+    console.error('[Register Error]:', err);
+    return res.status(500).json({ success: false, message: 'Registration failed.' });
+  }
+});
+
+app.post('/api/auth/login', async (req, res) => {
+  try {
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+
+    if (!email || !password) {
+      return res.status(400).json({ success: false, message: 'Email and password are required.' });
+    }
+
+    const record = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    if (!record) {
+      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+
+    const valid = await bcrypt.compare(password, record.password_hash);
+    if (!valid) {
+      return res.status(401).json({ success: false, message: 'Invalid email or password.' });
+    }
+
+    req.session.userId = record.id;
+    const user = getSafeUser(record.id);
+    const savedJobIds = getUserSavedJobIds(record.id);
+
+    return res.json({
+      success: true,
+      message: `Welcome back, ${user.name}!`,
+      user,
+      savedJobIds
+    });
+  } catch (err) {
+    console.error('[Login Error]:', err);
+    return res.status(500).json({ success: false, message: 'Login failed.' });
+  }
+});
+
+app.post('/api/auth/logout', (req, res) => {
+  req.session.destroy(() => {
+    res.clearCookie('connect.sid');
+    res.json({ success: true, message: 'Logged out.' });
+  });
+});
+
+app.get('/api/me', (req, res) => {
+  const user = getSafeUser(req.session.userId);
+  if (!user) {
+    return res.json({ authenticated: false, user: null, savedJobIds: [] });
+  }
+  return res.json({
+    authenticated: true,
+    user,
+    savedJobIds: getUserSavedJobIds(user.id)
+  });
+});
+
+// Toggle Saved Job (Bookmark)
+app.post('/api/saved-jobs/toggle', (req, res) => {
+  const user = getSafeUser(req.session.userId);
+  if (!user) {
+    return res.status(401).json({ success: false, message: 'Please login first to save jobs.' });
+  }
+
+  const jobId = String(req.body.jobId || '').trim();
+  if (!jobId) {
+    return res.status(400).json({ success: false, message: 'Job ID is required.' });
+  }
+
+  const existing = db
+    .prepare('SELECT id FROM saved_jobs WHERE user_id = ? AND job_id = ?')
+    .get(user.id, jobId);
+
+  let saved = false;
+  if (existing) {
+    db.prepare('DELETE FROM saved_jobs WHERE id = ?').run(existing.id);
+    saved = false;
+  } else {
+    db.prepare('INSERT INTO saved_jobs (user_id, job_id, created_at) VALUES (?, ?, ?)').run(
+      user.id,
+      jobId,
+      new Date().toISOString()
+    );
+    saved = true;
+  }
+
+  return res.json({
+    success: true,
+    saved,
+    savedJobIds: getUserSavedJobIds(user.id)
+  });
+});
+
+// Main Landing + Jobs Listing Page (with Filters, Sort & Pagination)
+app.get('/', (req, res) => {
+  const q = (req.query.q || '').trim().toLowerCase();
+  const country = (req.query.country || '').trim().toUpperCase();
+  const category = (req.query.category || '').trim();
+  const minSalaryRaw = Number(req.query.minSalary || 0);
+  const minSalary = Number.isFinite(minSalaryRaw) && minSalaryRaw > 0 ? minSalaryRaw : 0;
+  const sort = (req.query.sort || 'newest').trim();
+  const savedOnly = req.query.saved === '1';
+
+  const currentUser = getSafeUser(req.session.userId);
+  const savedJobIds = currentUser ? getUserSavedJobIds(currentUser.id) : [];
+
+  const allJobs = readJobs();
+  const categories = [...new Set(
+    allJobs.map((j) => (j.category || '').trim()).filter(Boolean)
+  )].sort((a, b) => a.localeCompare(b));
+
+  let jobs = [...allJobs];
+
+  if (country) {
+    jobs = jobs.filter((j) => (j.countryCode || '').toUpperCase() === country);
+  }
+  if (category) {
+    jobs = jobs.filter(
+      (j) => (j.category || '').toLowerCase() === category.toLowerCase()
+    );
+  }
+  if (minSalary > 0) {
+    jobs = jobs.filter((j) => {
+      const sMax = Number(j.salaryMax || 0);
+      const sMin = Number(j.salaryMin || 0);
+      const refSalary = sMax > 0 ? sMax : sMin;
+      return refSalary >= minSalary;
+    });
+  }
+  if (q) {
+    jobs = jobs.filter(
+      (j) =>
+        (j.title || '').toLowerCase().includes(q) ||
+        (j.company || '').toLowerCase().includes(q) ||
+        (j.location || '').toLowerCase().includes(q) ||
+        (j.countryName || '').toLowerCase().includes(q) ||
+        (j.category || '').toLowerCase().includes(q)
+    );
+  }
+  if (savedOnly) {
+    const savedSet = new Set(savedJobIds);
+    jobs = jobs.filter((j) => savedSet.has(String(j.id)));
+  }
+
+  if (sort === 'salary_high') {
+    jobs.sort((a, b) => Number(b.salaryMax || b.salaryMin || 0) - Number(a.salaryMax || a.salaryMin || 0));
+  } else if (sort === 'title_asc') {
+    jobs.sort((a, b) => String(a.title || '').localeCompare(String(b.title || '')));
+  } else {
+    jobs.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+  }
+
+  const perPage = 10;
+  const totalJobs = jobs.length;
+  const totalPages = Math.max(1, Math.ceil(totalJobs / perPage));
+  const rawPage = parseInt(req.query.page, 10);
+  const currentPage = Number.isFinite(rawPage) && rawPage > 0 ? Math.min(rawPage, totalPages) : 1;
+
+  const startIndex = (currentPage - 1) * perPage;
+  const paginatedJobs = jobs.slice(startIndex, startIndex + perPage);
+
+  res.render('index', {
+    jobs: paginatedJobs,
+    totalJobs,
+    currentPage,
+    totalPages,
+    categories,
+    countries: COUNTRIES,
+    contact: SITE_CONTACT,
+    currentUser,
+    savedJobIds,
+    filters: {
+      q: req.query.q || '',
+      country: req.query.country || '',
+      category: req.query.category || '',
+      minSalary: minSalary > 0 ? String(minSalary) : '',
+      sort,
+      saved: savedOnly ? '1' : ''
+    },
+    synced: req.query.synced === '1',
+    hasActiveFilter: Boolean(q || country || category || minSalary > 0 || savedOnly || sort !== 'newest')
+  });
+});
+
+// Single Job Detail Page (with Google for Jobs JSON-LD)
+app.get('/job/:id', (req, res) => {
+  const job = readJobs().find((j) => String(j.id) === String(req.params.id));
+  if (!job) {
+    return res.status(404).send('Job not found');
+  }
+  const currentUser = getSafeUser(req.session.userId);
+  const savedJobIds = currentUser ? getUserSavedJobIds(currentUser.id) : [];
+  res.render('job-detail', {
+    job,
+    countries: COUNTRIES,
+    contact: SITE_CONTACT,
+    currentUser,
+    savedJobIds
+  });
+});
+
+// Dynamic Sitemap for Google Search Console & SEO
+app.get('/sitemap.xml', (req, res) => {
+  try {
+    const baseUrl = `${req.protocol}://${req.get('host')}`;
+    const currentJobs = readJobs();
+
+    const staticUrls = [
+      `${baseUrl}/`,
+      ...COUNTRIES.map((c) => `${baseUrl}/?country=${c.code.toUpperCase()}`)
+    ];
+
+    const staticXml = staticUrls
+      .map(
+        (url) => `  <url>
+    <loc>${escapeXml(url)}</loc>
+    <changefreq>hourly</changefreq>
+    <priority>1.0</priority>
+  </url>`
+      )
+      .join('\n');
+
+    const jobUrls = currentJobs
+      .filter((job) => job && job.id)
+      .map((job) => {
+        const parsedDate = job.createdAt ? new Date(job.createdAt) : new Date();
+        const lastMod = !isNaN(parsedDate)
+          ? parsedDate.toISOString().split('T')[0]
+          : new Date().toISOString().split('T')[0];
+
+        return `  <url>
+    <loc>${escapeXml(`${baseUrl}/job/${encodeURIComponent(job.id)}`)}</loc>
+    <lastmod>${lastMod}</lastmod>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>`;
+      })
+      .join('\n');
+
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${staticXml}
+${jobUrls}
+</urlset>`;
+
+    res.header('Content-Type', 'application/xml');
+    res.send(xml);
+  } catch (err) {
+    console.error('[Sitemap Error]:', err);
+    res.status(500).send('Error generating sitemap');
+  }
+});
+
+// Robots.txt for Search Engine Crawlers
+app.get('/robots.txt', (req, res) => {
+  const baseUrl = `${req.protocol}://${req.get('host')}`;
+  res.type('text/plain');
+  res.send(`User-agent: *
+Allow: /
+Sitemap: ${baseUrl}/sitemap.xml
+`);
+});
+
+// Protected Manual Sync Button Endpoint
+app.post('/sync', async (req, res) => {
+  const configuredKey = process.env.ADMIN_SYNC_KEY;
+  const providedKey =
+    req.headers['x-admin-key'] || req.query.key || (req.body && req.body.adminKey);
+
+  if (!configuredKey || providedKey !== configuredKey) {
+    return res.status(401).send('Unauthorized: Valid Admin Sync Key is required.');
+  }
+
+  await fetchAndUpdateJobs();
+  res.redirect('/?synced=1#jobs-section');
+});
+
+// JSON API endpoint for live checks
+app.get('/api/jobs', (req, res) => {
+  res.json({ total: readJobs().length, jobs: readJobs() });
+});
+
+// Auto-update every 6 hours
+cron.schedule('0 */6 * * *', async () => {
+  console.log('[Cron] Running scheduled 6-hour job sync...');
+  await fetchAndUpdateJobs();
+});
+
+app.listen(PORT, async () => {
+  console.log(`GlobalCareer Hub running at http://localhost:${PORT}`);
+  await fetchAndUpdateJobs();
+});
