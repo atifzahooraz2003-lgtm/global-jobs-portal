@@ -1,1 +1,72 @@
-[]
+[
+  {
+    "id": "ae_101",
+    "title": "Civil Site Engineer",
+    "company": "Al Futtaim Engineering",
+    "location": "Dubai, UAE",
+    "countryCode": "AE",
+    "countryName": "UAE",
+    "category": "Engineering Jobs",
+    "salaryMin": 8500,
+    "salaryMax": 13000,
+    "description": "Oversee commercial site execution, contractor coordination, quality inspection, and safety compliance in Dubai.",
+    "redirectUrl": "https://www.bayt.com/en/uae/jobs/civil-engineer-jobs/",
+    "createdAt": "2026-12-12T10:00:00.000Z"
+  },
+  {
+    "id": "ca_201",
+    "title": "Full Stack Web Developer (Node.js / React)",
+    "company": "NorthStar Digital Labs",
+    "location": "Toronto, ON, Canada",
+    "countryCode": "CA",
+    "countryName": "Canada",
+    "category": "IT & Software",
+    "salaryMin": 78000,
+    "salaryMax": 105000,
+    "description": "Build scalable REST APIs, database schemas, and responsive web applications in an agile engineering team.",
+    "redirectUrl": "https://mb.jobbank.gc.ca/jobsearch/jobsearch?d=25&fn21=21234&mid=22437&sort=D",
+    "createdAt": "2026-12-12T09:00:00.000Z"
+  },
+  {
+    "id": "gb_301",
+    "title": "Registered Nurse (Adult Care)",
+    "company": "Thames Valley Care Services",
+    "location": "London, UK",
+    "countryCode": "GB",
+    "countryName": "UK",
+    "category": "Healthcare Jobs",
+    "salaryMin": 34000,
+    "salaryMax": 42000,
+    "description": "Deliver patient-centered nursing care, medication administration, and care plan reviews in London.",
+    "redirectUrl": "https://www.jobs.nhs.uk/candidate/search/results?distance=5&searchFormType=main&keyword=Nurse&location=E15%203DR&language=undefined&country=GB-ENG&page=2",
+    "createdAt": "2026-12-12T08:00:00.000Z"
+  },
+  {
+    "id": "us_401",
+    "title": "Cloud DevOps Engineer",
+    "company": "Pacific Cloud Systems",
+    "location": "Austin, TX, USA",
+    "countryCode": "US",
+    "countryName": "USA",
+    "category": "IT & Software",
+    "salaryMin": 110000,
+    "salaryMax": 145000,
+    "description": "Automate CI/CD pipelines, monitor cloud infrastructure reliability, and enforce security best practices.",
+    "redirectUrl": "https://www.indeed.com/q-devops-engineer-l-austin,-tx-jobs.html",
+    "createdAt": "2026-12-12T07:00:00.000Z"
+  },
+  {
+    "id": "au_501",
+    "title": "Commercial Electrician",
+    "company": "Southern Cross Electrical",
+    "location": "Sydney, NSW, Australia",
+    "countryCode": "AU",
+    "countryName": "Australia",
+    "category": "Skilled Trades",
+    "salaryMin": 85000,
+    "salaryMax": 110000,
+    "description": "Install, test, and maintain commercial electrical wiring, switchboards, and lighting systems in Sydney.",
+    "redirectUrl": "https://www.seek.com.au/electrician-jobs/in-All-Sydney-NSW",
+    "createdAt": "2026-12-12T06:00:00.000Z"
+  }
+]
