@@ -1043,7 +1043,7 @@
                   class="save-job-btn <%= isSaved ? 'saved' : '' %>"
                   onclick="toggleSaveJob('<%= job.id %>', this)"
                 >
-                  <%= isSaved ? '&#9733; Saved' : '&#9734; Save Job' %>
+                  <%= isSaved ? '&#9733; Saved' : '☆ Save Job' %>
                 </button>
               </div>
             </div>
@@ -1315,7 +1315,7 @@
         }
         if (data.success) {
           btnEl.classList.toggle('saved', data.saved);
-          btnEl.innerHTML = data.saved ? '&#9733; Saved' : '&#9734; Save Job';
+          btnEl.innerHTML = data.saved ? '&#9733; Saved' : '☆ Save Job';
           const countEl = document.getElementById('savedCount');
           if (countEl && Array.isArray(data.savedJobIds)) {
             countEl.textContent = String(data.savedJobIds.length);
