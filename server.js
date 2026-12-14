@@ -488,7 +488,12 @@ app.get('/job/:id', (req, res) => {
 // Dynamic Sitemap for Google Search Console & SEO
 app.get('/sitemap.xml', (req, res) => {
   try {
-    const baseUrl = `${req.protocol}://${req.get('host')}`;
+   const forwardedProto = req.headers['x-forwarded-proto'];
+const protocol = forwardedProto
+  ? forwardedProto.split(',')[0].trim()
+  : req.protocol || 'https';
+const host = req.get('host') || 'globalcareerhubjobs.com';
+const baseUrl = `${protocol}://${host}`;
     const currentJobs = readJobs();
 
     const staticUrls = [
