@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy — GlobalCareer Hub</title>
+  <style>
+    :root { --navy: #0b2559; --blue: #0052cc; --gold: #f5b700; --text: #0f172a; --muted: #475569; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; color: var(--text); background: #f8fafc; line-height: 1.65; }
+    .navbar { background: #fff; border-bottom: 1px solid #e2e8f0; position: sticky; top: 0; z-index: 100; }
+    .nav-inner { max-width: 1280px; margin: 0 auto; padding: 12px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+    .brand-mark { width: 40px; height: 40px; border-radius: 10px; background: linear-gradient(135deg, #0052cc, #0ea5e9); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; }
+    .brand-name { font-size: 20px; font-weight: 800; color: var(--navy); }
+    .brand-name span { color: var(--blue); }
+    .nav-links { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .nav-link { text-decoration: none; color: var(--text); font-weight: 600; font-size: 14px; padding: 8px 14px; border-radius: 999px; }
+    .nav-link:hover, .nav-link.active { background: var(--blue); color: #fff; }
+    .container { max-width: 920px; margin: 36px auto; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 32px; box-shadow: 0 10px 25px rgba(11, 37, 89, 0.06); }
+    h1 { color: var(--navy); font-size: 32px; margin: 0 0 8px; }
+    .updated { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+    h2 { color: var(--navy); font-size: 20px; margin: 22px 0 10px; }
+    p, li { color: #334155; font-size: 15px; }
+    ul { padding-left: 20px; }
+    li { margin-bottom: 8px; }
+    .footer { background: var(--navy); color: #e2e8f0; padding: 32px 24px; margin-top: 48px; text-align: center; font-size: 13.5px; }
+    .footer-links { display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; margin-bottom: 12px; }
+    .footer-links a { color: #cbd5e1; text-decoration: none; }
+    .footer-links a:hover { color: var(--gold); }
+  </style>
+  <link rel="icon" type="image/png" href="/images/favicon.png">
+</head>
+<body>
+  <nav class="navbar">
+    <div class="nav-inner">
+      <a class="brand" href="/">
+        <div class="brand-mark">&#9992;</div>
+        <div class="brand-name">Global<span>Career</span> Hub</div>
+      </a>
+      <div class="nav-links">
+        <a class="nav-link" href="/">Home</a>
+        <a class="nav-link" href="/#jobs-section">Overseas Jobs</a>
+        <a class="nav-link" href="/about">About Us</a>
+        <a class="nav-link" href="/contact">Contact</a>
+        <a class="nav-link active" href="/privacy-policy">Privacy Policy</a>
+        <a class="nav-link" href="/terms">Terms</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container">
+    <div class="card">
+      <h1>Privacy Policy</h1>
+      <p class="updated">Last Updated: December 2026</p>
+
+      <p><strong>GlobalCareer Hub</strong> (<code>https://globalcareerhubjobs.com</code>) values your privacy and takes care to protect information processed when you visit or use our site.</p>
+
+      <h2>Information We Collect</h2>
+      <ul>
+        <li><strong>Account Data:</strong> When you create an account, we store your name, email address, hashed password, optional preferred country, and job alert setting.</li>
+        <li><strong>Saved Jobs &amp; Inquiries:</strong> Bookmarked job IDs tied to your account and messages submitted via our Contact page.</li>
+        <li><strong>Basic Technical Logs:</strong> Standard request/error logs and browser information used to keep the portal running securely.</li>
+      </ul>
+
+      <h2>Cookies &amp; Advertising</h2>
+      <p>Session cookies are used for authentication and site functionality. Advertising partners (such as Google AdSense) or analytics tools may use cookies or similar technologies to serve relevant ads and measure site performance under their respective privacy policies.</p>
+
+      <h2>External Links</h2>
+      <p>Our job listings may redirect to external employers or third-party websites. We are not responsible for the privacy practices of external sites.</p>
+
+      <h2>Contact</h2>
+      <p>For privacy-related questions, contact us at <a href="mailto:<%= contact.email %>"><%= contact.email %></a>.</p>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="footer-links">
+      <a href="/">Home</a>
+      <a href="/about">About Us</a>
+      <a href="/contact">Contact Us</a>
+      <a href="/privacy-policy">Privacy Policy</a>
+      <a href="/terms">Terms &amp; Conditions</a>
+    </div>
+    <p>&copy; <%= new Date().getFullYear() %> GlobalCareer Hub. All rights reserved.</p>
+  </footer>
+</body>
+</html>

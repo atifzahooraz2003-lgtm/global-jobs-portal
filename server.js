@@ -484,7 +484,80 @@ app.get('/job/:id', (req, res) => {
     savedJobIds
   });
 });
+app.get('/about', (req, res) => {
+  res.render('about', {
+    countries: COUNTRIES,
+    contact: SITE_CONTACT,
+    currentUser: getSafeUser(req.session.userId)
+  });
+});
 
+app.get('/contact', (req, res) => {
+  res.render('contact', {
+    countries: COUNTRIES,
+    contact: SITE_CONTACT,
+    currentUser: getSafeUser(req.session.userId),
+    successMessage: null,
+    errorMessage: null
+  });
+});
+
+app.post('/contact', async (req, res) => {
+  const name = String(req.body.name || '').trim();
+  const email = String(req.body.email || '').trim();
+  const message = String(req.body.message || '').trim();
+
+  if (!name || !email || !message) {
+    return res.status(400).render('contact', {
+      countries: COUNTRIES,
+      contact: SITE_CONTACT,
+      currentUser: getSafeUser(req.session.userId),
+      successMessage: null,
+      errorMessage: 'Please fill out your name, email, and message.'
+    });
+  }
+
+  const transporter = createMailTransporter();
+  if (transporter) {
+    try {
+      await transporter.sendMail({
+        from: process.env.SMTP_FROM || `"GlobalCareer Hub" <${SITE_CONTACT.email}>`,
+        to: SITE_CONTACT.email,
+        replyTo: email,
+        subject: `Contact Form Message from ${name}`,
+        text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`
+      });
+    } catch (err) {
+      console.log('[Contact Mail Error]:', err.message);
+    }
+  } else {
+    console.log(`[Contact Message] From: ${name} <${email}> | ${message}`);
+  }
+
+  return res.render('contact', {
+    countries: COUNTRIES,
+    contact: SITE_CONTACT,
+    currentUser: getSafeUser(req.session.userId),
+    successMessage: 'Thank you! Your message has been received.',
+    errorMessage: null
+  });
+});
+
+app.get('/privacy-policy', (req, res) => {
+  res.render('privacy-policy', {
+    countries: COUNTRIES,
+    contact: SITE_CONTACT,
+    currentUser: getSafeUser(req.session.userId)
+  });
+});
+
+app.get('/terms', (req, res) => {
+  res.render('terms', {
+    countries: COUNTRIES,
+    contact: SITE_CONTACT,
+    currentUser: getSafeUser(req.session.userId)
+  });
+});
 // Dynamic Sitemap for Google Search Console & SEO
 app.get('/sitemap.xml', (req, res) => {
   try {
