@@ -1341,19 +1341,51 @@
     }
 
     const GUIDES = {
-      'work-visa': {
-        title: 'Work Visa & Sponsorship Basics',
-        body: '<p>Always verify employer legitimacy, check official immigration portals, and never pay unverified upfront recruitment fees.</p>'
-      },
-      'intl-cv': {
-        title: 'International CV Checklist',
-        body: '<p>Keep your CV clear (1–2 pages), highlight measurable achievements, include valid contact info, and tailor keywords to the job role.</p>'
-      },
-      'interview': {
-        title: 'Overseas Interview Prep',
-        body: '<p>Check time zones carefully, prepare examples of past work, and ask clear questions about role expectations and relocation timelines.</p>'
-      }
-    };
+    'work-visa': {
+      title: 'Work Visa & Sponsorship Basics',
+      body: `
+        <p style="margin-top:0;color:#475569;font-size:14px;">
+          Overseas employment ke liye visa aur sponsorship rules har mulk aur role ke mutabiq alag hotay hain:
+        </p>
+        <ul style="padding-left:18px;color:#1e293b;font-size:14px;line-height:1.6;">
+          <li style="margin-bottom:8px;"><strong>Employer Sponsorship vs. Points Routes:</strong> Kuch roles mein employer work visa sponsor karta hai, jabke kuch countries mein skilled migration ya points-based pathways hotay hain.</li>
+          <li style="margin-bottom:8px;"><strong>Key Documents:</strong> Valid passport, verified education/experience certificates, formal job offer letter, medical/police clearance (jahan zaroori ho), aur language/skill requirements.</li>
+          <li style="margin-bottom:8px;"><strong>Verify Official Sources:</strong> Visa fees, processing timelines, aur eligibility rules hamesha concerned country ki official government ya embassy website se confirm karein.</li>
+          <li style="margin-bottom:8px;"><strong>Stay Safe from Scams:</strong> Kisi bhi unverified agent ya "guaranteed visa" ke daawon par bharosa karne se pehle employer aur offer letter khud verify karein.</li>
+        </ul>
+      `
+    },
+    'intl-cv': {
+      title: 'International CV Checklist',
+      body: `
+        <p style="margin-top:0;color:#475569;font-size:14px;">
+          International employers ke liye ek clean, ATS-friendly aur clear CV tayar karne ke zaroori points:
+        </p>
+        <ul style="padding-left:18px;color:#1e293b;font-size:14px;line-height:1.6;">
+          <li style="margin-bottom:8px;"><strong>Contact &amp; Header:</strong> Full name, active email, phone number (with country code), city/country, aur LinkedIn/portfolio link clearly upar likhein.</li>
+          <li style="margin-bottom:8px;"><strong>Professional Summary:</strong> 2–3 lines mein apna role, skills, aur experience highlight karein.</li>
+          <li style="margin-bottom:8px;"><strong>Work Experience &amp; Projects:</strong> Latest role pehle likhein; sirf duties ke bajaye achievements, tools, aur real impact dikhayein.</li>
+          <li style="margin-bottom:8px;"><strong>Skills &amp; Certifications:</strong> Role se match karne wali technical, operational, aur language skills clearly list karein.</li>
+          <li style="margin-bottom:8px;"><strong>Clean Formatting:</strong> Simple layout, readable font, 1–2 pages length, aur zero spelling ya date mistakes rakhein.</li>
+        </ul>
+      `
+    },
+    'interview': {
+      title: 'Overseas Interview Preparation',
+      body: `
+        <p style="margin-top:0;color:#475569;font-size:14px;">
+          Online aur international job interviews mein behtar perform karne ke practical tips:
+        </p>
+        <ul style="padding-left:18px;color:#1e293b;font-size:14px;line-height:1.6;">
+          <li style="margin-bottom:8px;"><strong>Company &amp; Role Research:</strong> Company ke kaam, location/time zone, aur job description ki main requirements pehle se parh kar jayein.</li>
+          <li style="margin-bottom:8px;"><strong>Use the STAR Method:</strong> Experience wale sawalon ka jawab <em>Situation, Task, Action, Result</em> ke structure mein short aur clear dein.</li>
+          <li style="margin-bottom:8px;"><strong>Clear Communication:</strong> Aaram se aur saaf bolain; agar koi sawal samajh na aaye to politely repeat karne ki darkhwast karein.</li>
+          <li style="margin-bottom:8px;"><strong>Smart Questions:</strong> Interview ke aakhir mein team, role expectations, aur hiring timeline ke baare mein 1–2 thoughtful sawal poochein.</li>
+          <li style="margin-bottom:8px;"><strong>Tech &amp; Time Zone Check:</strong> Call se 15 minute pehle camera, mic, internet connection, aur quiet background check kar lein.</li>
+        </ul>
+      `
+    }
+  };
 
     function openGuideModal(key) {
       const g = GUIDES[key];
