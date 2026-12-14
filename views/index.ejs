@@ -928,7 +928,12 @@
             <span class="today-word">Today!</span>
           </h3>
         </div>
-       <button type="button" class="apply-gold-btn" onclick="handleApplyNow()">
+  <button
+  type="button"
+  class="apply-gold-btn"
+  data-logged-in="<%= currentUser ? 'true' : 'false' %>"
+  onclick="handleApplyNow(this.dataset.loggedIn === 'true')"
+>
   Apply Now &rarr;
 </button>
       </aside>
@@ -1376,6 +1381,32 @@
     }
   </script>
   <script>
+  window.addEventListener("beforeunload", () => {
+    sessionStorage.setItem("scrollPos", window.scrollY);
+  });
+
+  window.addEventListener("load", () => {
+    const scrollPos = sessionStorage.getItem("scrollPos");
+    if (scrollPos) {
+      window.scrollTo(0, parseInt(scrollPos, 10));
+      sessionStorage.removeItem("scrollPos");
+    }
+  });
+</script>
+<script>
+  function handleApplyNow(isLoggedIn = false) {
+    if (isLoggedIn) {
+      const jobsSec = document.getElementById('jobs-section');
+      if (jobsSec) {
+        jobsSec.scrollIntoView({ behavior: 'smooth' });
+      } else {
+        window.location.href = '/#jobs-section';
+      }
+    } else if (typeof openAuthModal === 'function') {
+      openAuthModal('register');
+    }
+  }
+
   window.addEventListener("beforeunload", () => {
     sessionStorage.setItem("scrollPos", window.scrollY);
   });
