@@ -928,9 +928,9 @@
             <span class="today-word">Today!</span>
           </h3>
         </div>
-        <button type="button" class="apply-gold-btn" onclick="openAuthModal('register')">
-          Apply Now &rarr;
-        </button>
+       <button type="button" class="apply-gold-btn" onclick="handleApplyNow()">
+  Apply Now &rarr;
+</button>
       </aside>
     </div>
   </section>
@@ -1352,6 +1352,27 @@
 
     function closeGuideModal() {
       document.getElementById('guideModal').classList.remove('open');
+    }
+    function closeGuideModal() {
+      document.getElementById('guideModal').classList.remove('open');
+    }
+
+    function handleApplyNow() {
+      const isLoggedIn =
+        localStorage.getItem('isLoggedIn') === 'true' ||
+        localStorage.getItem('loggedInUser') !== null ||
+        sessionStorage.getItem('isLoggedIn') === 'true';
+
+      if (isLoggedIn) {
+        const jobsSec = document.getElementById('jobs-section');
+        if (jobsSec) {
+          jobsSec.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.location.href = '/#jobs-section';
+        }
+      } else if (typeof openAuthModal === 'function') {
+        openAuthModal('register');
+      }
     }
   </script>
   <script>
