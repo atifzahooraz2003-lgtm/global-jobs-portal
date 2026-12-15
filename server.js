@@ -1,4 +1,60 @@
 require('dotenv').config();
+const mongoose = require('mongoose');
+const Job = require('./models/Job');
+
+let jobsCache = [];
+let mongoConnected = false;
+
+function readJobsFromFile() {
+  try {
+    if (!fs.existsSync(JOBS_FILE)) return [];
+    const raw = fs.readFileSync(JOBS_FILE, 'utf8');
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (err) {
+    console.error('[Jobs] Error reading jobs.json:', err.message);
+    return [];
+  }
+}
+
+async function connectMongoAndSyncJobs() {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    console.warn('[MongoDB] MONGODB_URI not set; falling back to jobs.json.');
+    jobsCache = readJobsFromFile();
+    return;
+  }
+  try {
+    await mongoose.connect(uri);
+    mongoConnected = true;
+    console.log('[MongoDB] Connected to Atlas successfully.');
+
+    const count = await Job.countDocuments();
+    const fileJobs = readJobsFromFile();
+
+    if (count === 0 && fileJobs.length > 0) {
+      await Job.bulkWrite(
+        fileJobs
+          .filter((j) => j && j.id)
+          .map((j) => ({
+            updateOne: {
+              filter: { id: String(j.id) },
+              update: { $setOnInsert: { ...j, id: String(j.id) } },
+              upsert: true
+            }
+          }))
+      );
+      console.log(`[MongoDB] Seeded ${fileJobs.length} existing jobs from jobs.json.`);
+    }
+
+    const docs = await Job.find({}).lean();
+    jobsCache = docs.map(({ _id, ...rest }) => rest);
+  } catch (err) {
+    mongoConnected = false;
+    console.error('[MongoDB] Connection/seed error, using jobs.json fallback:', err.message);
+    jobsCache = readJobsFromFile();
+  }
+}
 const express = require('express');
 const session = require('express-session');
 const bcrypt = require('bcryptjs');
@@ -77,17 +133,40 @@ const SITE_CONTACT = {
 };
 
 function readJobs() {
-  try {
-    const raw = fs.readFileSync(JOBS_FILE, 'utf8');
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+  if (mongoConnected) return jobsCache;
+  return readJobsFromFile();
 }
 
 function writeJobs(jobs) {
-  fs.writeFileSync(JOBS_FILE, JSON.stringify(jobs, null, 2), 'utf8');
+  const list = Array.isArray(jobs) ? jobs : [];
+  jobsCache = list;
+
+  try {
+    fs.writeFileSync(JOBS_FILE, JSON.stringify(list, null, 2), 'utf8');
+  } catch (_) {}
+
+  if (!mongoConnected) return;
+
+  const ids = list.map((j) => j && j.id).filter(Boolean).map(String);
+  const ops = list
+    .filter((j) => j && j.id)
+    .map((j) => ({
+      updateOne: {
+        filter: { id: String(j.id) },
+        update: { $set: { ...j, id: String(j.id) } },
+        upsert: true
+      }
+    }));
+
+  if (ids.length > 0) {
+    ops.push({ deleteMany: { filter: { id: { $nin: ids } } } });
+  } else {
+    ops.push({ deleteMany: { filter: {} } });
+  }
+
+  Job.bulkWrite(ops).catch((err) => {
+    console.error('[MongoDB] Error saving jobs:', err.message);
+  });
 }
 
 function escapeXml(str) {
@@ -651,6 +730,7 @@ cron.schedule('0 */6 * * *', async () => {
 });
 
 app.listen(PORT, async () => {
+  await connectMongoAndSyncJobs();
   console.log(`GlobalCareer Hub running at http://localhost:${PORT}`);
   await fetchAndUpdateJobs();
 });
