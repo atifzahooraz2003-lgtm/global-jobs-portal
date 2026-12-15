@@ -820,6 +820,16 @@
             <span>Register / Login</span>
           </button>
         <% } %>
+
+        <select id="langSelect" class="lang-select" aria-label="Select Language">
+          <option value="en">&#127760; English</option>
+          <option value="ur">&#127477;&#127472; اردو (Urdu)</option>
+          <option value="ar">&#127480;&#127462; العربية (Arabic)</option>
+          <option value="es">&#127466;&#127480; Español (Spanish)</option>
+          <option value="fr">&#127467;&#127479; Français (French)</option>
+          <option value="zh-CN">&#127464;&#127475; 中文 (Chinese)</option>
+        </select>
+        <div id="google_translate_element"></div>
       </div>
     </div>
   </nav>
@@ -1484,5 +1494,59 @@
     }
   });
 </script>
+
+<script>
+  function googleTranslateElementInit() {
+    new google.translate.TranslateElement({
+      pageLanguage: "en",
+      includedLanguages: "en,ur,ar,es,fr,zh-CN",
+      autoDisplay: false
+    }, "google_translate_element");
+
+    const savedLang = localStorage.getItem("gch_lang");
+    const selectEl = document.getElementById("langSelect");
+    if (savedLang && selectEl) {
+      selectEl.value = savedLang;
+      if (savedLang !== "en") {
+        setTimeout(() => applyLanguage(savedLang), 600);
+      }
+    }
+  }
+
+  function applyLanguage(lang) {
+    localStorage.setItem("gch_lang", lang);
+    document.documentElement.dir = (lang === "ur" || lang === "ar") ? "rtl" : "ltr";
+
+    if (lang === "en") {
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;";
+      document.cookie = "googtrans=; expires=Thu, 01 Jan 1970 00:00:00 UTC; domain=." + window.location.hostname + "; path=/;";
+      const gtCombo = document.querySelector(".goog-te-combo");
+      if (gtCombo) {
+        gtCombo.value = "";
+        gtCombo.dispatchEvent(new Event("change"));
+      }
+      return;
+    }
+
+    document.cookie = "googtrans=/en/" + lang + "; path=/";
+    document.cookie = "googtrans=/en/" + lang + "; domain=." + window.location.hostname + "; path=/";
+
+    const gtCombo = document.querySelector(".goog-te-combo");
+    if (gtCombo) {
+      gtCombo.value = lang;
+      gtCombo.dispatchEvent(new Event("change"));
+    }
+  }
+
+  document.addEventListener("DOMContentLoaded", () => {
+    const selectEl = document.getElementById("langSelect");
+    if (selectEl) {
+      selectEl.addEventListener("change", (e) => {
+        applyLanguage(e.target.value);
+      });
+    }
+  });
+</script>
+<script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
