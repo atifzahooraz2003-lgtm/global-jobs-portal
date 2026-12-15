@@ -735,6 +735,19 @@
     #google_translate_element {
       display: none;
     }
+      .goog-te-banner-frame,
+    .goog-te-banner-frame.skiptranslate,
+    iframe.skiptranslate,
+    #goog-gt-tt,
+    .goog-te-balloon-frame,
+    .goog-te-gadget-icon {
+      display: none !important;
+      visibility: hidden !important;
+    }
+    body {
+      top: 0 !important;
+      position: static !important;
+    }
   </style>
   <link rel="icon" type="image/png" href="/images/favicon.png">
 </head>
@@ -821,7 +834,7 @@
           </button>
         <% } %>
 
-        <select id="langSelect" class="lang-select" aria-label="Select Language">
+        <select id="langSelect" class="lang-select notranslate" translate="no" aria-label="Select Language">
           <option value="en">&#127760; English</option>
           <option value="ur">&#127477;&#127472; اردو (Urdu)</option>
           <option value="ar">&#127480;&#127462; العربية (Arabic)</option>
@@ -1534,13 +1547,7 @@
 
     if (lang === 'en') {
       clearGoogTransCookie();
-      const wasTranslated = document.cookie.includes('googtrans=') ||
-        document.documentElement.classList.contains('translated-ltr') ||
-        document.documentElement.classList.contains('translated-rtl');
-      if (wasTranslated) {
-        window.location.reload();
-        return;
-      }
+      window.location.href = window.location.pathname + window.location.search + window.location.hash;
       return;
     }
 
