@@ -1,6 +1,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const Job = require('./models/Job');
+const User = require('./models/User');
 
 let jobsCache = [];
 let mongoConnected = false;
@@ -49,6 +50,35 @@ async function connectMongoAndSyncJobs() {
 
     const docs = await Job.find({}).lean();
     jobsCache = docs.map(({ _id, ...rest }) => rest);
+
+    if (db) {
+      try {
+        const sqliteUsers = db.prepare('SELECT * FROM users').all();
+        const sqliteSaved = db.prepare('SELECT user_id, job_id FROM saved_jobs').all();
+        const savedBySqliteUser = new Map();
+        for (const s of sqliteSaved) {
+          const list = savedBySqliteUser.get(s.user_id) || [];
+          list.push(String(s.job_id));
+          savedBySqliteUser.set(s.user_id, list);
+        }
+        for (const u of sqliteUsers) {
+          const exists = await User.findOne({ email: String(u.email || '').toLowerCase() }).lean();
+          if (!exists) {
+            await User.create({
+              name: u.name,
+              email: String(u.email || '').toLowerCase(),
+              password_hash: u.password_hash,
+              target_country: u.target_country || '',
+              job_alerts: Number(u.job_alerts ?? 1),
+              saved_jobs: [...new Set(savedBySqliteUser.get(u.id) || [])],
+              created_at: u.created_at || new Date().toISOString()
+            });
+          }
+        }
+      } catch (migErr) {
+        console.warn('[MongoDB] SQLite user migration note:', migErr.message);
+      }
+    }
   } catch (err) {
     mongoConnected = false;
     console.error('[MongoDB] Connection/seed error, using jobs.json fallback:', err.message);
@@ -77,8 +107,34 @@ if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
 if (!fs.existsSync(JOBS_FILE)) fs.writeFileSync(JOBS_FILE, '[]', 'utf8');
 if (!fs.existsSync(PUBLIC_DIR)) fs.mkdirSync(PUBLIC_DIR, { recursive: true });
 
-// SQLite Database Setup
-const db = new DatabaseSync(DB_FILE);
+// Optional SQLite fallback if MongoDB is unavailable
+let db = null;
+try {
+  const { DatabaseSync } = require('node:sqlite');
+  db = new DatabaseSync(DB_FILE);
+  db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      name TEXT NOT NULL,
+      email TEXT NOT NULL UNIQUE,
+      password_hash TEXT NOT NULL,
+      target_country TEXT DEFAULT '',
+      job_alerts INTEGER DEFAULT 1,
+      created_at TEXT NOT NULL
+    );
+
+    CREATE TABLE IF NOT EXISTS saved_jobs (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      job_id TEXT NOT NULL,
+      created_at TEXT NOT NULL,
+      UNIQUE(user_id, job_id)
+    );
+  `);
+} catch (_) {
+  db = null;
+}
+
 db.exec(`
   CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -178,16 +234,48 @@ function escapeXml(str) {
     .replace(/'/g, '&apos;');
 }
 
-function getSafeUser(userId) {
+function formatMongoUser(doc) {
+  if (!doc) return null;
+  const idStr = String(doc._id);
+  return {
+    id: idStr,
+    _id: idStr,
+    name: doc.name,
+    email: doc.email,
+    target_country: doc.target_country || '',
+    job_alerts: Number(doc.job_alerts ?? 1),
+    created_at: doc.created_at || ''
+  };
+}
+
+async function getSafeUser(userId) {
   if (!userId) return null;
+  if (mongoConnected) {
+    try {
+      const doc = await User.findById(String(userId)).lean();
+      return formatMongoUser(doc);
+    } catch (_) {
+      return null;
+    }
+  }
+  if (!db) return null;
   const user = db
     .prepare('SELECT id, name, email, target_country, job_alerts, created_at FROM users WHERE id = ?')
     .get(userId);
   return user || null;
 }
 
-function getUserSavedJobIds(userId) {
+async function getUserSavedJobIds(userId) {
   if (!userId) return [];
+  if (mongoConnected) {
+    try {
+      const doc = await User.findById(String(userId)).select('saved_jobs').lean();
+      return Array.isArray(doc?.saved_jobs) ? doc.saved_jobs.map(String) : [];
+    } catch (_) {
+      return [];
+    }
+  }
+  if (!db) return [];
   const rows = db.prepare('SELECT job_id FROM saved_jobs WHERE user_id = ?').all(userId);
   return rows.map((r) => String(r.job_id));
 }
@@ -210,9 +298,9 @@ function createMailTransporter() {
 async function sendNewJobAlerts(freshJobs) {
   if (!freshJobs || freshJobs.length === 0) return;
 
-  const subscribers = db
-    .prepare('SELECT id, name, email, target_country FROM users WHERE job_alerts = 1')
-    .all();
+  const subscribers = mongoConnected
+    ? await User.find({ job_alerts: 1 }).select('name email target_country').lean()
+    : (db ? db.prepare('SELECT id, name, email, target_country FROM users WHERE job_alerts = 1').all() : []);
 
   if (subscribers.length === 0) return;
 
@@ -333,26 +421,44 @@ app.post('/api/auth/register', async (req, res) => {
       });
     }
 
-    const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
-    if (existing) {
-      return res.status(409).json({
-        success: false,
-        message: 'An account with this email already exists. Please login.'
+    let newUserId;
+    if (mongoConnected) {
+      const existing = await User.findOne({ email }).select('_id').lean();
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email already exists. Please login.'
+        });
+      }
+      const created = await User.create({
+        name,
+        email,
+        password_hash: passwordHash,
+        target_country: targetCountry,
+        job_alerts: jobAlerts,
+        saved_jobs: [],
+        created_at: createdAt
       });
+      newUserId = String(created._id);
+    } else {
+      const existing = db.prepare('SELECT id FROM users WHERE email = ?').get(email);
+      if (existing) {
+        return res.status(409).json({
+          success: false,
+          message: 'An account with this email already exists. Please login.'
+        });
+      }
+      const result = db
+        .prepare(
+          `INSERT INTO users (name, email, password_hash, target_country, job_alerts, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)`
+        )
+        .run(name, email, passwordHash, targetCountry, jobAlerts, createdAt);
+      newUserId = Number(result.lastInsertRowid);
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
-    const createdAt = new Date().toISOString();
-
-    const result = db
-      .prepare(
-        `INSERT INTO users (name, email, password_hash, target_country, job_alerts, created_at)
-         VALUES (?, ?, ?, ?, ?, ?)`
-      )
-      .run(name, email, passwordHash, targetCountry, jobAlerts, createdAt);
-
-    req.session.userId = Number(result.lastInsertRowid);
-    const user = getSafeUser(req.session.userId);
+    req.session.userId = newUserId;
+    const user = await getSafeUser(req.session.userId);
 
     return res.status(201).json({
       success: true,
@@ -375,7 +481,16 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(400).json({ success: false, message: 'Email and password are required.' });
     }
 
-    const record = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+    let record;
+    let recordId;
+    if (mongoConnected) {
+      record = await User.findOne({ email }).lean();
+      recordId = record ? String(record._id) : null;
+    } else {
+      record = db.prepare('SELECT * FROM users WHERE email = ?').get(email);
+      recordId = record ? record.id : null;
+    }
+
     if (!record) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
@@ -385,9 +500,9 @@ app.post('/api/auth/login', async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' });
     }
 
-    req.session.userId = record.id;
-    const user = getSafeUser(record.id);
-    const savedJobIds = getUserSavedJobIds(record.id);
+    req.session.userId = recordId;
+    const user = await getSafeUser(recordId);
+    const savedJobIds = await getUserSavedJobIds(recordId);
 
     return res.json({
       success: true,
@@ -408,21 +523,21 @@ app.post('/api/auth/logout', (req, res) => {
   });
 });
 
-app.get('/api/me', (req, res) => {
-  const user = getSafeUser(req.session.userId);
+app.get('/api/me', async (req, res) => {
+  const user = await getSafeUser(req.session.userId);
   if (!user) {
     return res.json({ authenticated: false, user: null, savedJobIds: [] });
   }
   return res.json({
     authenticated: true,
     user,
-    savedJobIds: getUserSavedJobIds(user.id)
+    savedJobIds: await getUserSavedJobIds(user.id)
   });
 });
 
 // Toggle Saved Job (Bookmark)
-app.post('/api/saved-jobs/toggle', (req, res) => {
-  const user = getSafeUser(req.session.userId);
+app.post('/api/saved-jobs/toggle', async (req, res) => {
+  const user = await getSafeUser(req.session.userId);
   if (!user) {
     return res.status(401).json({ success: false, message: 'Please login first to save jobs.' });
   }
@@ -432,32 +547,49 @@ app.post('/api/saved-jobs/toggle', (req, res) => {
     return res.status(400).json({ success: false, message: 'Job ID is required.' });
   }
 
-  const existing = db
-    .prepare('SELECT id FROM saved_jobs WHERE user_id = ? AND job_id = ?')
-    .get(user.id, jobId);
-
   let saved = false;
-  if (existing) {
-    db.prepare('DELETE FROM saved_jobs WHERE id = ?').run(existing.id);
-    saved = false;
+  if (mongoConnected) {
+    const doc = await User.findById(user.id).select('saved_jobs');
+    if (!doc) {
+      return res.status(401).json({ success: false, message: 'Please login first to save jobs.' });
+    }
+    const list = Array.isArray(doc.saved_jobs) ? doc.saved_jobs.map(String) : [];
+    const idx = list.indexOf(jobId);
+    if (idx >= 0) {
+      list.splice(idx, 1);
+      saved = false;
+    } else {
+      list.push(jobId);
+      saved = true;
+    }
+    doc.saved_jobs = list;
+    await doc.save();
   } else {
-    db.prepare('INSERT INTO saved_jobs (user_id, job_id, created_at) VALUES (?, ?, ?)').run(
-      user.id,
-      jobId,
-      new Date().toISOString()
-    );
-    saved = true;
+    const existing = db
+      .prepare('SELECT id FROM saved_jobs WHERE user_id = ? AND job_id = ?')
+      .get(user.id, jobId);
+    if (existing) {
+      db.prepare('DELETE FROM saved_jobs WHERE id = ?').run(existing.id);
+      saved = false;
+    } else {
+      db.prepare('INSERT INTO saved_jobs (user_id, job_id, created_at) VALUES (?, ?, ?)').run(
+        user.id,
+        jobId,
+        new Date().toISOString()
+      );
+      saved = true;
+    }
   }
 
   return res.json({
     success: true,
     saved,
-    savedJobIds: getUserSavedJobIds(user.id)
+    savedJobIds: await getUserSavedJobIds(user.id)
   });
 });
 
 // Main Landing + Jobs Listing Page (with Filters, Sort & Pagination)
-app.get('/', (req, res) => {
+app.get('/', async (req, res) => {
   const q = (req.query.q || '').trim().toLowerCase();
   const country = (req.query.country || '').trim().toUpperCase();
   const category = (req.query.category || '').trim();
@@ -466,8 +598,8 @@ app.get('/', (req, res) => {
   const sort = (req.query.sort || 'newest').trim();
   const savedOnly = req.query.saved === '1';
 
-  const currentUser = getSafeUser(req.session.userId);
-  const savedJobIds = currentUser ? getUserSavedJobIds(currentUser.id) : [];
+  const currentUser = await getSafeUser(req.session.userId);
+  const savedJobIds = currentUser ? await getUserSavedJobIds(currentUser.id) : [];
 
   const allJobs = readJobs();
   const categories = [...new Set(
@@ -548,13 +680,13 @@ app.get('/', (req, res) => {
 });
 
 // Single Job Detail Page (with Google for Jobs JSON-LD)
-app.get('/job/:id', (req, res) => {
+app.get('/job/:id', async (req, res) => {
   const job = readJobs().find((j) => String(j.id) === String(req.params.id));
   if (!job) {
     return res.status(404).send('Job not found');
   }
-  const currentUser = getSafeUser(req.session.userId);
-  const savedJobIds = currentUser ? getUserSavedJobIds(currentUser.id) : [];
+  const currentUser = await getSafeUser(req.session.userId);
+  const savedJobIds = currentUser ? await getUserSavedJobIds(currentUser.id) : [];
   res.render('job-detail', {
     job,
     countries: COUNTRIES,
