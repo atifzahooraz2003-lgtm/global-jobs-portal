@@ -11,22 +11,34 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title><%= job.title %> — <%= job.countryName %> | GlobalCareer Hub</title>
   <script type="application/ld+json">
+  <%
+    const _postedBase = new Date(job.createdAt || Date.now());
+    const _postedDate = Number.isNaN(_postedBase.getTime()) ? new Date() : _postedBase;
+    const _validUntil = new Date(_postedDate.getTime() + 60 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+    const _locality = job.location || job.countryName || 'Global';
+    const _country = job.countryCode || job.countryName || 'Global';
+  %>
   {
     "@context": "https://schema.org/",
     "@type": "JobPosting",
     "title": <%- JSON.stringify(job.title) %>,
-    "description": <%- JSON.stringify(job.description) %>,
-    "datePosted": <%- JSON.stringify(job.createdAt) %>,
+    "description": <%- JSON.stringify(job.description || '') %>,
+    "datePosted": <%- JSON.stringify(_postedDate.toISOString().split('T')[0]) %>,
+    "validThrough": <%- JSON.stringify(_validUntil) %>,
+    "employmentType": <%- JSON.stringify((job.jobType || 'FULL_TIME').toUpperCase().replace(/\s+/g, '_')) %>,
     "hiringOrganization": {
       "@type": "Organization",
-      "name": <%- JSON.stringify(job.company) %>
+      "name": <%- JSON.stringify(job.company || 'Global Employer') %>
     },
     "jobLocation": {
       "@type": "Place",
       "address": {
         "@type": "PostalAddress",
-        "addressLocality": <%- JSON.stringify(job.location) %>,
-        "addressCountry": <%- JSON.stringify(job.countryCode) %>
+        "streetAddress": <%- JSON.stringify(_locality) %>,
+        "addressLocality": <%- JSON.stringify(_locality) %>,
+        "addressRegion": <%- JSON.stringify(_locality) %>,
+        "postalCode": "00000",
+        "addressCountry": <%- JSON.stringify(_country) %>
       }
     }
   }
