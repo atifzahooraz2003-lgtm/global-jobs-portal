@@ -273,6 +273,64 @@
     .field-group { margin-bottom: 12px; }
     .field-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--navy); }
     .field-group input { width: 100%; padding: 10px 12px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
+    /* Clean & Polished Job Description Styling */
+    .desc-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 24px 28px;
+      margin: 20px 0 26px;
+      color: #1e293b;
+      font-size: 15.5px;
+      line-height: 1.72;
+      overflow-wrap: break-word;
+    }
+    .desc-box * {
+      background-color: transparent !important;
+      font-family: inherit !important;
+      white-space: normal !important;
+    }
+    .desc-box p {
+      margin: 0 0 14px !important;
+      padding: 0 !important;
+      line-height: 1.72 !important;
+    }
+    .desc-box p:last-child {
+      margin-bottom: 0 !important;
+    }
+    .desc-box .h1, .desc-box .h2, .desc-box .h3,
+    .desc-box h1, .desc-box h2, .desc-box h3 {
+      color: #0b2559 !important;
+      font-weight: 700 !important;
+      margin: 22px 0 10px !important;
+      padding: 0 !important;
+      line-height: 1.35 !important;
+    }
+    .desc-box .h1, .desc-box h1 { font-size: 1.25rem !important; }
+    .desc-box .h2, .desc-box h2 { font-size: 1.12rem !important; border-bottom: 1px solid #e2e8f0; padding-bottom: 6px !important; }
+    .desc-box .h3, .desc-box h3 { font-size: 1.02rem !important; color: #0052cc !important; }
+    .desc-box > p:first-child { margin-top: 0 !important; }
+    .desc-box ul, .desc-box ol {
+      margin: 8px 0 18px 22px !important;
+      padding: 0 !important;
+    }
+    .desc-box li {
+      margin-bottom: 8px !important;
+      line-height: 1.65 !important;
+    }
+    .desc-box li p {
+      margin: 0 !important;
+    }
+    .desc-box a {
+      color: #0052cc !important;
+      text-decoration: underline !important;
+      font-weight: 500;
+    }
+    .desc-box img[src*="blank.gif"],
+    .desc-box img[width="1"],
+    .desc-box img[height="1"] {
+      display: none !important;
+    }
   </style>
   <link rel="icon" type="image/png" href="/images/favicon.png">
 </head>
@@ -321,7 +379,7 @@
         <strong><%= job.company %></strong> &bull; <%= job.location %> (<%= job.countryName %>) &bull; <%= job.category %>
       </div>
 
-      <div class="desc-box"><%= job.description %></div>
+      <div class="desc-box"><%- job.description %></div>
 
       <div class="actions-row">
         <a class="apply-btn" href="<%= job.redirectUrl %>" target="_blank" rel="noopener noreferrer">
