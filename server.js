@@ -539,7 +539,7 @@ app.post('/api/auth/register', async (req, res) => {
     });
   } catch (err) {
     console.error('[Register Error]:', err);
-    return res.status(500).json({ success: false, message: 'Registration failed.' });
+    return res.status(500).json({ success: false, message: err.message || 'Registration failed.' });
   }
 });
 
