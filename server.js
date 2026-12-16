@@ -502,6 +502,7 @@ app.post('/api/auth/register', async (req, res) => {
         });
       }
       const passwordHash = await bcrypt.hash(password, 10);
+      const createdAt = new Date().toISOString();
       const created = await User.create({
         name,
         email,
