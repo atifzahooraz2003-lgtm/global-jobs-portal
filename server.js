@@ -176,11 +176,11 @@ app.use(
 );
 
 const COUNTRIES = [
-  { code: 'ae', name: 'UAE', subtitle: 'High Salary Jobs', flag: '🇦🇪', img: '/images/uae.jpg' },
-  { code: 'ca', name: 'Canada', subtitle: 'Great Career Growth', flag: '🇨🇦', img: '/images/canada.jpg' },
-  { code: 'gb', name: 'UK', subtitle: 'Skilled Worker Jobs', flag: '🇬🇧', img: '/images/uk.jpg' },
-  { code: 'us', name: 'USA', subtitle: 'Best Opportunities', flag: '🇺🇸', img: '/images/usa.jpg' },
-  { code: 'au', name: 'Australia', subtitle: 'Work & Live Better', flag: '🇦🇺', img: '/images/Australia.png' }
+  { code: 'ae', name: 'UAE', subtitle: 'High Salary Jobs', flag: 'ðŸ‡¦ðŸ‡ª', img: '/images/uae.jpg' },
+  { code: 'ca', name: 'Canada', subtitle: 'Great Career Growth', flag: 'ðŸ‡¨ðŸ‡¦', img: '/images/canada.jpg' },
+  { code: 'gb', name: 'UK', subtitle: 'Skilled Worker Jobs', flag: 'ðŸ‡¬ðŸ‡§', img: '/images/uk.jpg' },
+  { code: 'us', name: 'USA', subtitle: 'Best Opportunities', flag: 'ðŸ‡ºðŸ‡¸', img: '/images/usa.jpg' },
+  { code: 'au', name: 'Australia', subtitle: 'Work & Live Better', flag: 'ðŸ‡¦ðŸ‡º', img: '/images/Australia.png' }
 ];
 
 const SITE_CONTACT = {
@@ -341,18 +341,70 @@ async function sendNewJobAlerts(freshJobs) {
   }
 }
 
-async function fetchAndUpdateJobs() {
+async function fetchRemotiveJobsForPortal(seenIds) {
+  const response = await axios.get('https://remotive.com/api/remote-jobs', {
+    timeout: 15000
+  });
+
+  const items = (response.data && Array.isArray(response.data.jobs))
+    ? response.data.jobs.slice(0, 40)
+    : [];
+
+  const pulled = [];
+
+  for (const item of items) {
+    const id = `remotive_${item.id}`;
+    if (!item.id || seenIds.has(id)) continue;
+    seenIds.add(id);
+
+    const loc = String(item.candidate_required_location || 'Remote / Global').trim();
+    const isWorldwide = loc.toLowerCase().includes('worldwide') || loc.toLowerCase().includes('remote');
+
+    const salaryText = String(item.salary || '');
+    const nums = salaryText.match(/\d[\d,]*\.?\d*\s*k?/gi) || [];
+    const parseNum = (s) => {
+      if (!s) return 0;
+      const clean = s.toLowerCase().replace(/,/g, '').trim();
+      const val = parseFloat(clean);
+      if (!Number.isFinite(val)) return 0;
+      return clean.endsWith('k') ? Math.round(val * 1000) : Math.round(val);
+    };
+
+    const sMin = nums[0] ? parseNum(nums[0]) : 0;
+    const sMax = nums[1] ? parseNum(nums[1]) : (sMin > 0 ? sMin : '');
+
+    pulled.push({
+      id,
+      title: item.title || 'Remote Overseas Role',
+      company: item.company_name || 'Remotive Partner',
+      location: loc,
+      countryCode: isWorldwide ? 'REMOTE' : 'GLOBAL',
+      countryName: isWorldwide ? 'Remote / Global' : loc,
+      category: item.category || 'Remote',
+      salaryMin: sMin,
+      salaryMax: sMax,
+      currency: salaryText.includes('£') ? 'GBP' : salaryText.includes('€') ? 'EUR' : 'USD',
+      description: item.description || 'Remote international job opportunity via Remotive.',
+      url: item.url || '#',
+      redirectUrl: item.url || '#',
+      source: 'Remotive',
+      createdAt: item.publication_date || new Date().toISOString()
+    });
+  }
+
+  return pulled;
+}
+
+async function fetchAdzunaJobsForPortal(seenIds) {
   const appId = process.env.ADZUNA_APP_ID;
   const appKey = process.env.ADZUNA_APP_KEY;
 
   if (!appId || !appKey || appId.includes('yahan_apni')) {
-    console.log('[Info] .env mein Adzuna API keys abhi add nahi huin.');
-    return { added: 0, total: readJobs().length };
+    console.log('[Info] Adzuna keys set nahi hain; Remotive feed use ho raha hai.');
+    return [];
   }
 
-  const existing = readJobs();
-  const seenIds = new Set(existing.map((j) => String(j.id)));
-  const freshJobs = [];
+  const pulled = [];
 
   for (const country of COUNTRIES) {
     try {
@@ -373,7 +425,7 @@ async function fetchAndUpdateJobs() {
         if (seenIds.has(id)) continue;
         seenIds.add(id);
 
-        freshJobs.push({
+        pulled.push({
           id,
           title: item.title || 'Overseas Role',
           company: (item.company && item.company.display_name) || 'Global Employer',
@@ -381,17 +433,37 @@ async function fetchAndUpdateJobs() {
           countryCode: country.code.toUpperCase(),
           countryName: country.name,
           category: (item.category && item.category.label) || 'General',
-          salaryMin: item.salary_min || null,
-          salaryMax: item.salary_max || null,
+          salaryMin: item.salary_min || 0,
+          salaryMax: item.salary_max || '',
           description: item.description || 'International job opportunity with verified employer details.',
+          url: item.redirect_url || '#',
           redirectUrl: item.redirect_url || '#',
+          source: 'Adzuna',
           createdAt: item.created || new Date().toISOString()
         });
       }
     } catch (err) {
-      console.log(`[Sync Warning] ${country.name} (${country.code}): ${err.message}`);
+      console.log(`[Sync Warning] Adzuna ${country.name} (${country.code}): ${err.message}`);
     }
   }
+
+  return pulled;
+}
+
+async function fetchAndUpdateJobs() {
+  const existing = readJobs();
+  const seenIds = new Set(existing.map((j) => String(j.id)));
+  const freshJobs = [];
+
+  try {
+    const remotiveJobs = await fetchRemotiveJobsForPortal(seenIds);
+    freshJobs.push(...remotiveJobs);
+  } catch (err) {
+    console.log(`[Sync Warning] Remotive: ${err.message}`);
+  }
+
+  const adzunaJobs = await fetchAdzunaJobsForPortal(seenIds);
+  freshJobs.push(...adzunaJobs);
 
   if (freshJobs.length > 0) {
     const updated = [...freshJobs, ...existing].slice(0, 500);
@@ -404,7 +476,6 @@ async function fetchAndUpdateJobs() {
   console.log(`[Auto-Sync] No new jobs added. Total: ${existing.length}`);
   return { added: 0, total: existing.length };
 }
-
 // Auth Routes
 app.post('/api/auth/register', async (req, res) => {
   try {
