@@ -9,7 +9,7 @@
 </script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GlobalCareer Hub â€” Your Dream Job Abroad</title>
+  <title>GlobalCareer Hub Ã¢â‚¬â€ Your Dream Job Abroad</title>
   <style>
     :root {
       --navy: #0b2559;
@@ -802,7 +802,7 @@
           <button type="button" class="nav-btn" onclick="toggleDropdown('countriesDropdown')">Countries &#9662;</button>
           <div class="dropdown-menu">
             <% countries.forEach(c => { %>
-              <a class="dropdown-item" href="/?country=<%= c.code.toUpperCase() %>#jobs-section"><%= c.code.toUpperCase() %> - <%= c.name %></a>
+              <% const flagMap = { AE: '&#127462;&#127466;', CA: '&#127464;&#127462;', GB: '&#127468;&#127463;', US: '&#127482;&#127480;', AU: '&#127462;&#127482;' }; const cc = c.code.toUpperCase(); %><a class="dropdown-item" href="/?country=<%= cc %>#jobs-section"><%- flagMap[cc] || cc %> <%= c.name %></a>
             <% }) %>
           </div>
         </div>
@@ -836,11 +836,11 @@
 
         <select id="langSelect" class="lang-select notranslate" translate="no" aria-label="Select Language">
           <option value="en">&#127760; English</option>
-          <option value="ur">&#127477;&#127472; Ø§Ø±Ø¯Ùˆ (Urdu)</option>
-          <option value="ar">&#127480;&#127462; Ø§Ù„Ø¹Ø±Ø¨ÙŠØ© (Arabic)</option>
-          <option value="es">&#127466;&#127480; EspaÃ±ol (Spanish)</option>
-          <option value="fr">&#127467;&#127479; FranÃ§ais (French)</option>
-          <option value="zh-CN">&#127464;&#127475; ä¸­æ–‡ (Chinese)</option>
+          <option value="ur">&#127477;&#127472; Ã˜Â§Ã˜Â±Ã˜Â¯Ã™Ë† (Urdu)</option>
+          <option value="ar">&#127480;&#127462; Ã˜Â§Ã™â€žÃ˜Â¹Ã˜Â±Ã˜Â¨Ã™Å Ã˜Â© (Arabic)</option>
+          <option value="es">&#127466;&#127480; EspaÃƒÂ±ol (Spanish)</option>
+          <option value="fr">&#127467;&#127479; FranÃƒÂ§ais (French)</option>
+          <option value="zh-CN">&#127464;&#127475; Ã¤Â¸Â­Ã¦â€“â€¡ (Chinese)</option>
         </select>
         <div id="google_translate_element"></div>
       </div>
@@ -962,7 +962,7 @@
               <span class="country-thumb-overlay"><%= c.name %></span>
             </div>
             <div class="country-body">
-              <div class="flag-circle"><%= c.code.toUpperCase() %></div>
+              <% const flagMap = { AE: '&#127462;&#127466;', CA: '&#127464;&#127462;', GB: '&#127468;&#127463;', US: '&#127482;&#127480;', AU: '&#127462;&#127482;' }; const cc = c.code.toUpperCase(); %><div class="flag-circle"><%- flagMap[cc] || cc %></div>
               <h3 class="country-name"><%= c.name %></h3>
               <div class="country-sub"><%= c.subtitle %></div>
             </div>
@@ -1105,7 +1105,7 @@
                   class="save-job-btn <%= isSaved ? 'saved' : '' %>"
                   onclick="toggleSaveJob('<%= job.id %>', this)"
                 >
-                  <%= isSaved ? '&#9733; Saved' : 'â˜† Save Job' %>
+                  <%= isSaved ? '&#9733; Saved' : 'Ã¢Ëœâ€  Save Job' %>
                 </button>
               </div>
             </div>
@@ -1201,7 +1201,7 @@
         </div>
         <div class="field-group">
           <label>Password (min 6 chars)</label>
-          <input type="password" id="regPassword" required minlength="6" placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" />
+          <input type="password" id="regPassword" required minlength="6" placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢" />
         </div>
         <div class="field-group">
           <label>Preferred Country (optional)</label>
@@ -1217,7 +1217,7 @@
         </div>
         <div class="field-group">
           <label>Password</label>
-          <input type="password" id="loginPassword" required placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢" />
+          <input type="password" id="loginPassword" required placeholder="Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢Ã¢â‚¬Â¢" />
         </div>
         <button type="submit" class="auth-btn" style="width:100%;justify-content:center;">Login</button>
       </form>
@@ -1377,7 +1377,7 @@
         }
         if (data.success) {
           btnEl.classList.toggle('saved', data.saved);
-          btnEl.innerHTML = data.saved ? '&#9733; Saved' : 'â˜† Save Job';
+          btnEl.innerHTML = data.saved ? '&#9733; Saved' : 'Ã¢Ëœâ€  Save Job';
           const countEl = document.getElementById('savedCount');
           if (countEl && Array.isArray(data.savedJobIds)) {
             countEl.textContent = String(data.savedJobIds.length);
@@ -1411,10 +1411,10 @@
         </p>
         <ul style="padding-left:18px;color:#1e293b;font-size:14px;line-height:1.6;">
           <li style="margin-bottom:8px;"><strong>Contact &amp; Header:</strong> Full name, active email, phone number (with country code), city/country, aur LinkedIn/portfolio link clearly upar likhein.</li>
-          <li style="margin-bottom:8px;"><strong>Professional Summary:</strong> 2â€“3 lines mein apna role, skills, aur experience highlight karein.</li>
+          <li style="margin-bottom:8px;"><strong>Professional Summary:</strong> 2Ã¢â‚¬â€œ3 lines mein apna role, skills, aur experience highlight karein.</li>
           <li style="margin-bottom:8px;"><strong>Work Experience &amp; Projects:</strong> Latest role pehle likhein; sirf duties ke bajaye achievements, tools, aur real impact dikhayein.</li>
           <li style="margin-bottom:8px;"><strong>Skills &amp; Certifications:</strong> Role se match karne wali technical, operational, aur language skills clearly list karein.</li>
-          <li style="margin-bottom:8px;"><strong>Clean Formatting:</strong> Simple layout, readable font, 1â€“2 pages length, aur zero spelling ya date mistakes rakhein.</li>
+          <li style="margin-bottom:8px;"><strong>Clean Formatting:</strong> Simple layout, readable font, 1Ã¢â‚¬â€œ2 pages length, aur zero spelling ya date mistakes rakhein.</li>
         </ul>
       `
     },
@@ -1428,7 +1428,7 @@
           <li style="margin-bottom:8px;"><strong>Company &amp; Role Research:</strong> Company ke kaam, location/time zone, aur job description ki main requirements pehle se parh kar jayein.</li>
           <li style="margin-bottom:8px;"><strong>Use the STAR Method:</strong> Experience wale sawalon ka jawab <em>Situation, Task, Action, Result</em> ke structure mein short aur clear dein.</li>
           <li style="margin-bottom:8px;"><strong>Clear Communication:</strong> Aaram se aur saaf bolain; agar koi sawal samajh na aaye to politely repeat karne ki darkhwast karein.</li>
-          <li style="margin-bottom:8px;"><strong>Smart Questions:</strong> Interview ke aakhir mein team, role expectations, aur hiring timeline ke baare mein 1â€“2 thoughtful sawal poochein.</li>
+          <li style="margin-bottom:8px;"><strong>Smart Questions:</strong> Interview ke aakhir mein team, role expectations, aur hiring timeline ke baare mein 1Ã¢â‚¬â€œ2 thoughtful sawal poochein.</li>
           <li style="margin-bottom:8px;"><strong>Tech &amp; Time Zone Check:</strong> Call se 15 minute pehle camera, mic, internet connection, aur quiet background check kar lein.</li>
         </ul>
       `
