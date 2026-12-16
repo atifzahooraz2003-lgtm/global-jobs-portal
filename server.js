@@ -176,11 +176,11 @@ app.use(
 );
 
 const COUNTRIES = [
-  { code: 'ae', name: 'UAE', subtitle: 'High Salary Jobs', flag: 'ðŸ‡¦ðŸ‡ª', img: '/images/uae.jpg' },
-  { code: 'ca', name: 'Canada', subtitle: 'Great Career Growth', flag: 'ðŸ‡¨ðŸ‡¦', img: '/images/canada.jpg' },
-  { code: 'gb', name: 'UK', subtitle: 'Skilled Worker Jobs', flag: 'ðŸ‡¬ðŸ‡§', img: '/images/uk.jpg' },
-  { code: 'us', name: 'USA', subtitle: 'Best Opportunities', flag: 'ðŸ‡ºðŸ‡¸', img: '/images/usa.jpg' },
-  { code: 'au', name: 'Australia', subtitle: 'Work & Live Better', flag: 'ðŸ‡¦ðŸ‡º', img: '/images/Australia.png' }
+  { code: 'ae', name: 'UAE', subtitle: 'High Salary Jobs', flag: 'Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âª', img: '/images/uae.jpg' },
+  { code: 'ca', name: 'Canada', subtitle: 'Great Career Growth', flag: 'Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦', img: '/images/canada.jpg' },
+  { code: 'gb', name: 'UK', subtitle: 'Skilled Worker Jobs', flag: 'Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§', img: '/images/uk.jpg' },
+  { code: 'us', name: 'USA', subtitle: 'Best Opportunities', flag: 'Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸', img: '/images/usa.jpg' },
+  { code: 'au', name: 'Australia', subtitle: 'Work & Live Better', flag: 'Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âº', img: '/images/Australia.png' }
 ];
 
 const SITE_CONTACT = {
@@ -383,7 +383,7 @@ async function fetchRemotiveJobsForPortal(seenIds) {
       category: item.category || 'Remote',
       salaryMin: sMin,
       salaryMax: sMax,
-      currency: salaryText.includes('£') ? 'GBP' : salaryText.includes('€') ? 'EUR' : 'USD',
+      currency: salaryText.includes('Â£') ? 'GBP' : salaryText.includes('â‚¬') ? 'EUR' : 'USD',
       description: item.description || 'Remote international job opportunity via Remotive.',
       url: item.url || '#',
       redirectUrl: item.url || '#',
