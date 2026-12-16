@@ -501,6 +501,7 @@ app.post('/api/auth/register', async (req, res) => {
           message: 'An account with this email already exists. Please login.'
         });
       }
+      const passwordHash = await bcrypt.hash(password, 10);
       const created = await User.create({
         name,
         email,
