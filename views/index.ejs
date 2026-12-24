@@ -1105,7 +1105,7 @@
                   class="save-job-btn <%= isSaved ? 'saved' : '' %>"
                   onclick="toggleSaveJob('<%= job.id %>', this)"
                 >
-                  <%= isSaved ? '&#9733; Saved' : 'ÃƒÂ¢Ã‹Å“Ã¢â‚¬Â  Save Job' %>
+                  <%= isSaved ? '&#9733; Saved' : '&#9734; Save Job' %>
                 </button>
               </div>
             </div>
@@ -1201,7 +1201,7 @@
         </div>
         <div class="field-group">
           <label>Password (min 6 chars)</label>
-          <input type="password" id="regPassword" required minlength="6" placeholder="ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢" />
+          <input type="password" id="regPassword" required minlength="6" placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" />
         </div>
         <div class="field-group">
           <label>Preferred Country (optional)</label>
@@ -1217,7 +1217,7 @@
         </div>
         <div class="field-group">
           <label>Password</label>
-          <input type="password" id="loginPassword" required placeholder="ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢ÃƒÂ¢Ã¢â€šÂ¬Ã‚Â¢" />
+          <input type="password" id="loginPassword" required placeholder="&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;" />
         </div>
         <button type="submit" class="auth-btn" style="width:100%;justify-content:center;">Login</button>
       </form>
@@ -1377,7 +1377,7 @@
         }
         if (data.success) {
           btnEl.classList.toggle('saved', data.saved);
-          btnEl.innerHTML = data.saved ? '&#9733; Saved' : 'ÃƒÂ¢Ã‹Å“Ã¢â‚¬Â  Save Job';
+          btnEl.innerHTML = data.saved ? '&#9733; Saved' : '&#9734; Save Job';
           const countEl = document.getElementById('savedCount');
           if (countEl && Array.isArray(data.savedJobIds)) {
             countEl.textContent = String(data.savedJobIds.length);
@@ -1411,10 +1411,10 @@
         </p>
         <ul style="padding-left:18px;color:#1e293b;font-size:14px;line-height:1.6;">
           <li style="margin-bottom:8px;"><strong>Contact &amp; Header:</strong> Full name, active email, phone number (with country code), city/country, aur LinkedIn/portfolio link clearly upar likhein.</li>
-          <li style="margin-bottom:8px;"><strong>Professional Summary:</strong> 2ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“3 lines mein apna role, skills, aur experience highlight karein.</li>
+          <li style="margin-bottom:8px;"><strong>Professional Summary:</strong> 2-3 lines mein apna role, skills, aur experience highlight karein.</li>
           <li style="margin-bottom:8px;"><strong>Work Experience &amp; Projects:</strong> Latest role pehle likhein; sirf duties ke bajaye achievements, tools, aur real impact dikhayein.</li>
           <li style="margin-bottom:8px;"><strong>Skills &amp; Certifications:</strong> Role se match karne wali technical, operational, aur language skills clearly list karein.</li>
-          <li style="margin-bottom:8px;"><strong>Clean Formatting:</strong> Simple layout, readable font, 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“2 pages length, aur zero spelling ya date mistakes rakhein.</li>
+          <li style="margin-bottom:8px;"><strong>Clean Formatting:</strong> Simple layout, readable font, 1-2 pages length, aur zero spelling ya date mistakes rakhein.</li>
         </ul>
       `
     },
@@ -1428,7 +1428,7 @@
           <li style="margin-bottom:8px;"><strong>Company &amp; Role Research:</strong> Company ke kaam, location/time zone, aur job description ki main requirements pehle se parh kar jayein.</li>
           <li style="margin-bottom:8px;"><strong>Use the STAR Method:</strong> Experience wale sawalon ka jawab <em>Situation, Task, Action, Result</em> ke structure mein short aur clear dein.</li>
           <li style="margin-bottom:8px;"><strong>Clear Communication:</strong> Aaram se aur saaf bolain; agar koi sawal samajh na aaye to politely repeat karne ki darkhwast karein.</li>
-          <li style="margin-bottom:8px;"><strong>Smart Questions:</strong> Interview ke aakhir mein team, role expectations, aur hiring timeline ke baare mein 1ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Å“2 thoughtful sawal poochein.</li>
+          <li style="margin-bottom:8px;"><strong>Smart Questions:</strong> Interview ke aakhir mein team, role expectations, aur hiring timeline ke baare mein 1-2 thoughtful sawal poochein.</li>
           <li style="margin-bottom:8px;"><strong>Tech &amp; Time Zone Check:</strong> Call se 15 minute pehle camera, mic, internet connection, aur quiet background check kar lein.</li>
         </ul>
       `
@@ -1578,4 +1578,3 @@
 <script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit"></script>
 </body>
 </html>
-
