@@ -1,4 +1,4 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 const mongoose = require('mongoose');
 const Job = require('./models/Job');
 const User = require('./models/User');
@@ -176,11 +176,11 @@ app.use(
 );
 
 const COUNTRIES = [
-  { code: 'ae', name: 'UAE', subtitle: 'High Salary Jobs', flag: 'Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âª', img: '/images/uae.jpg' },
-  { code: 'ca', name: 'Canada', subtitle: 'Great Career Growth', flag: 'Ã°Å¸â€¡Â¨Ã°Å¸â€¡Â¦', img: '/images/canada.jpg' },
-  { code: 'gb', name: 'UK', subtitle: 'Skilled Worker Jobs', flag: 'Ã°Å¸â€¡Â¬Ã°Å¸â€¡Â§', img: '/images/uk.jpg' },
-  { code: 'us', name: 'USA', subtitle: 'Best Opportunities', flag: 'Ã°Å¸â€¡ÂºÃ°Å¸â€¡Â¸', img: '/images/usa.jpg' },
-  { code: 'au', name: 'Australia', subtitle: 'Work & Live Better', flag: 'Ã°Å¸â€¡Â¦Ã°Å¸â€¡Âº', img: '/images/Australia.png' }
+  { code: 'ae', name: 'UAE', subtitle: 'High Salary Jobs', flag: 'ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Â¦ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Âª', img: '/images/uae.jpg' },
+  { code: 'ca', name: 'Canada', subtitle: 'Great Career Growth', flag: 'ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Â¨ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Â¦', img: '/images/canada.jpg' },
+  { code: 'gb', name: 'UK', subtitle: 'Skilled Worker Jobs', flag: 'ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Â¬ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Â§', img: '/images/uk.jpg' },
+  { code: 'us', name: 'USA', subtitle: 'Best Opportunities', flag: 'ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚ÂºÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Â¸', img: '/images/usa.jpg' },
+  { code: 'au', name: 'Australia', subtitle: 'Work & Live Better', flag: 'ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Â¦ÃƒÂ°Ã…Â¸Ã¢â‚¬Â¡Ã‚Âº', img: '/images/Australia.png' }
 ];
 
 const SITE_CONTACT = {
@@ -383,7 +383,7 @@ async function fetchRemotiveJobsForPortal(seenIds) {
       category: item.category || 'Remote',
       salaryMin: sMin,
       salaryMax: sMax,
-      currency: salaryText.includes('Â£') ? 'GBP' : salaryText.includes('â‚¬') ? 'EUR' : 'USD',
+      currency: salaryText.includes('Ã‚£') ? 'GBP' : salaryText.includes('Ã¢â€šÂ¬') ? 'EUR' : 'USD',
       description: item.description || 'Remote international job opportunity via Remotive.',
       url: item.url || '#',
       redirectUrl: item.url || '#',
