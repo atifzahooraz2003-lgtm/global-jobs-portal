@@ -1105,7 +1105,7 @@
                   class="save-job-btn <%= isSaved ? 'saved' : '' %>"
                   onclick="toggleSaveJob('<%= job.id %>', this)"
                 >
-                  <%= isSaved ? '&#9733; Saved' : '&#9734; Save Job' %>
+                  <%- isSaved ? '&#9733; Saved' : '&#9734; Save Job' %>
                 </button>
               </div>
             </div>
@@ -1119,7 +1119,7 @@
               <% } %>
             </p>
             <p style="margin:8px 0 0;color:#334155;font-size:14px;">
-              <%= String(job.description || '').slice(0, 210) %><%= String(job.description || '').length > 210 ? '...' : '' %>
+              <% const _desc = String(job.description || "").replace(/<[^>]*>/g, " ").replace(/&nbsp;|&#160;/gi, " ").replace(/&amp;/gi, "&").replace(/\s+/g, " ").trim(); %><%= _desc.slice(0, 210) %><%= _desc.length > 210 ? "..." : "" %>
             </p>
           </article>
         <% }) %>
