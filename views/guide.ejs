@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= pageTitle %> | GlobalCareer Hub</title>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9726737108874482" crossorigin="anonymous"></script>
+  <style>
+    body { font-family: system-ui, -apple-system, sans-serif; margin: 0; background: #f8fafc; color: #0f172a; line-height: 1.65; }
+    .wrap { max-width: 860px; margin: 36px auto; padding: 0 20px; }
+    .card { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 28px; }
+    a { color: #1d4ed8; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin-top: 20px; }
+    .item { border: 1px solid #e2e8f0; border-radius: 10px; padding: 18px; background: #f8fafc; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <p><a href="/">&larr; Back to Jobs</a> &nbsp;|&nbsp; <a href="/guides">All Guides</a></p>
+    <div class="card">
+      <h1><%= heading %></h1>
+      <p><%= lead %></p>
+      <% if (items && items.length) { %>
+        <ul>
+          <% items.forEach(function(it) { %>
+            <li><%= it %></li>
+          <% }); %>
+        </ul>
+      <% } %>
+      <% if (guidesList && guidesList.length) { %>
+        <div class="grid">
+          <% guidesList.forEach(function(g) { %>
+            <div class="item">
+              <h3><a href="/guides/<%= g.slug %>"><%= g.title %></a></h3>
+              <p><%= g.summary %></p>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</body>
+</html>

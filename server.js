@@ -1056,6 +1056,60 @@ cron.schedule('0 */6 * * *', async () => {
   await fetchAndUpdateJobs();
 });
 
+
+const CAREER_GUIDES = {
+  'remote-resume-checklist': {
+    title: 'Remote Resume Checklist for International Roles',
+    summary: 'How to structure experience, ATS keywords, and proof of work for global remote applications.',
+    points: [
+      'Lead with measurable impact (revenue, latency, SLA, or ticket volume) instead of duty lists.',
+      'Include timezone overlap windows and async communication tools (Slack, Notion, Jira).',
+      'Keep links to live portfolios, GitHub repos, or case studies verifiable.'
+    ]
+  },
+  'fintech-operations-interview': {
+    title: 'Preparing for Fintech & Payments Operations Interviews',
+    summary: 'Core concepts, reconciliation habits, and risk awareness interviewers look for.',
+    points: [
+      'Understand chargebacks, settlement cycles, idempotency, and audit trails.',
+      'Prepare concrete examples of catching edge-case discrepancies calmly.',
+      'Know basic compliance concepts (KYC, AML, PCI scope) at a practical level.'
+    ]
+  },
+  'avoid-job-scams': {
+    title: 'How to Spot and Avoid Remote Job Scams',
+    summary: 'Practical verification steps before sharing personal documents or accepting offers.',
+    points: [
+      'Never pay for training, equipment kits, visa processing, or onboarding fees.',
+      'Verify recruiter domains against the official company website.',
+      'Confirm interview channels and offer letters through official company contacts.'
+    ]
+  }
+};
+
+app.get('/guides', (req, res) => {
+  const guidesList = Object.entries(CAREER_GUIDES).map(([slug, g]) => ({ slug, ...g }));
+  res.render('guide', {
+    pageTitle: 'Career Guides',
+    heading: 'Career Guides & Remote Prep',
+    lead: 'Original checklists and practical advice to help candidates prepare for international roles.',
+    items: [],
+    guidesList
+  });
+});
+
+app.get('/guides/:slug', (req, res) => {
+  const g = CAREER_GUIDES[req.params.slug];
+  if (!g) return res.status(404).redirect('/guides');
+  res.render('guide', {
+    pageTitle: g.title,
+    heading: g.title,
+    lead: g.summary,
+    items: g.points,
+    guidesList: []
+  });
+});
+
 app.listen(PORT, async () => {
   await connectMongoAndSyncJobs();
   console.log(`GlobalCareer Hub running at http://localhost:${PORT}`);
