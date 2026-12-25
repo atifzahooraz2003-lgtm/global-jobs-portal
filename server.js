@@ -965,6 +965,14 @@ app.get('/terms', (req, res) => {
   });
 });
 // Dynamic Sitemap for Google Search Console & SEO
+// Step 4: Prevent thin search/filter/pagination URLs from diluting crawl/index quality
+app.use((req, res, next) => {
+  if (req.path === '/' && (req.query.q || req.query.country || req.query.category || req.query.page)) {
+    res.setHeader('X-Robots-Tag', 'noindex, follow');
+  }
+  next();
+});
+
 app.get('/sitemap.xml', (req, res) => {
   try {
    const forwardedProto = req.headers['x-forwarded-proto'];
