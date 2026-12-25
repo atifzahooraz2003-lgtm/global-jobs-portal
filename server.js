@@ -517,7 +517,7 @@ async function fetchArbeitnowJobsForPortal(seenIds) {
   });
 
   const items = (response.data && Array.isArray(response.data.data))
-    ? response.data.data.slice(0, 35)
+    ? response.data.data.slice(0, 80)
     : [];
 
   const pulled = [];
@@ -568,7 +568,7 @@ async function fetchAndUpdateJobs() {
 
   const adzunaJobs = await fetchAdzunaJobsForPortal(seenIds);
   freshJobs.push(...adzunaJobs);
-  const joobleJobs = await fetchJoobleJobsForPortal(seenIds);
+  const joobleJobs = []; // Jooble disabled due to Cloudflare blocks
   freshJobs.push(...joobleJobs);
 
   if (freshJobs.length > 0) {
@@ -835,6 +835,8 @@ app.get('/', async (req, res) => {
   }
 
   const perPage = 10;
+  jobs = jobs.filter(j => String((j && j.source) || '').toLowerCase() !== 'jooble');
+
   jobs.sort((a, b) => {
     const pDiff = getSourcePriority(a) - getSourcePriority(b);
     if (pDiff !== 0) return pDiff;
