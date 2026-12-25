@@ -525,6 +525,8 @@ async function fetchAndUpdateJobs() {
 
   const adzunaJobs = await fetchAdzunaJobsForPortal(seenIds);
   freshJobs.push(...adzunaJobs);
+  const joobleJobs = await fetchJoobleJobsForPortal(seenIds);
+  freshJobs.push(...joobleJobs);
 
   if (freshJobs.length > 0) {
     const updated = [...freshJobs, ...existing].slice(0, 500);
