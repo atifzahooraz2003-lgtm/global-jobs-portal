@@ -510,6 +510,49 @@ async function fetchJoobleJobsForPortal(seenIds) {
   return pulled;
 }
 
+async function fetchArbeitnowJobsForPortal(seenIds) {
+  const response = await axios.get('https://www.arbeitnow.com/api/job-board-api', {
+    timeout: 15000,
+    headers: { 'User-Agent': 'GlobalCareerHub/1.0' }
+  });
+
+  const items = (response.data && Array.isArray(response.data.data))
+    ? response.data.data.slice(0, 35)
+    : [];
+
+  const pulled = [];
+
+  for (const item of items) {
+    const slug = item.slug || `${item.title}_${item.company_name}`;
+    const id = `arbeitnow_${String(slug).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40)}`;
+    if (!item.title || seenIds.has(id)) continue;
+    seenIds.add(id);
+
+    const isRemote = Boolean(item.remote);
+    const loc = String(item.location || (isRemote ? 'Remote / Europe' : 'Europe')).trim();
+
+    pulled.push({
+      id,
+      title: item.title,
+      company: item.company_name || 'Arbeitnow Partner',
+      location: loc,
+      countryCode: isRemote ? 'REMOTE' : 'EU',
+      countryName: isRemote ? 'Remote / Global' : loc,
+      category: Array.isArray(item.tags) && item.tags[0] ? item.tags[0] : 'Remote',
+      salaryMin: null,
+      salaryMax: null,
+      currency: 'EUR',
+      description: item.description || 'International job opportunity via Arbeitnow.',
+      url: item.url || '#',
+      redirectUrl: item.url || '#',
+      source: 'Arbeitnow',
+      createdAt: item.created_at ? new Date(item.created_at * 1000).toISOString() : new Date().toISOString()
+    });
+  }
+
+  return pulled;
+}
+
 
 async function fetchAndUpdateJobs() {
   const existing = readJobs();
@@ -725,6 +768,14 @@ app.post('/api/saved-jobs/toggle', async (req, res) => {
 });
 
 // Main Landing + Jobs Listing Page (with Filters, Sort & Pagination)
+function getSourcePriority(job) {
+  const src = String((job && job.source) || '').toLowerCase();
+  if (src === 'remotive') return 0;
+  if (src === 'arbeitnow') return 1;
+  if (src === 'jooble') return 2;
+  return 3;
+}
+
 app.get('/', async (req, res) => {
   const q = (req.query.q || '').trim().toLowerCase();
   const country = (req.query.country || '').trim().toUpperCase();
