@@ -217,6 +217,43 @@
       padding-top: 20px;
       border-top: 1px solid #e2e8f0;
     }
+        .value-box {
+      margin: 22px 0;
+      padding: 18px 20px;
+      border: 1px solid #dbe4f0;
+      border-radius: 12px;
+      background: #f8fafc;
+    }
+    .value-box h2 {
+      margin: 0 0 10px;
+      font-size: 1.08rem;
+      color: #0f172a;
+    }
+    .value-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+    .value-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .value-card h3 {
+      margin: 0 0 8px;
+      font-size: 0.96rem;
+      color: #1e3a8a;
+    }
+    .value-card ul {
+      margin: 0;
+      padding-left: 18px;
+      color: #334155;
+      font-size: 0.9rem;
+      line-height: 1.55;
+    }
+
     .apply-btn {
       background: linear-gradient(135deg, #16a34a, #15803d);
       color: #fff;
@@ -382,6 +419,31 @@
       </div>
 
       <div class="desc-box"><%- job.description %></div>
+
+      <section class="value-box" aria-label="Candidate Preparation Guide">
+        <h2>Role Overview &amp; Application Prep</h2>
+        <p style="margin:0;color:#475569;font-size:0.93rem;line-height:1.6;">
+          This <strong><%= job.category %></strong> opportunity with <strong><%= job.company %></strong> (<%= job.location %>, <%= job.countryName %>) is curated for candidates evaluating international roles. Review the checklist below before clicking through to the official listing.
+        </p>
+        <div class="value-grid">
+          <div class="value-card">
+            <h3>What to Highlight</h3>
+            <ul>
+              <li>Quantified outcomes matching <%= job.category %></li>
+              <li>Relevant tools, stack, or domain certifications</li>
+              <li>Time-zone overlap &amp; remote readiness</li>
+            </ul>
+          </div>
+          <div class="value-card">
+            <h3>Before You Submit</h3>
+            <ul>
+              <li>Align CV summary with the role scope</li>
+              <li>Keep portfolio or LinkedIn links updated</li>
+              <li>Confirm work authorization or eligibility</li>
+            </ul>
+          </div>
+        </div>
+      </section>
 
       <div class="actions-row">
         <a class="apply-btn" href="<%= job.redirectUrl %>" target="_blank" rel="noopener noreferrer">
