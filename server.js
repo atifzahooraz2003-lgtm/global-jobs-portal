@@ -1,4 +1,4 @@
-﻿require('dotenv').config();
+require('dotenv').config();
 const mongoose = require('mongoose');
 const Job = require('./models/Job');
 const User = require('./models/User');
@@ -449,6 +449,67 @@ async function fetchAdzunaJobsForPortal(seenIds) {
 
   return pulled;
 }
+
+async function fetchJoobleJobsForPortal(seenIds) {
+  const apiKey = process.env.JOOBLE_API_KEY;
+  if (!apiKey) {
+    console.log('[Info] JOOBLE_API_KEY set nahi hai; Jooble skip ho raha hai.');
+    return [];
+  }
+
+  const queries = [
+    { keywords: 'software developer', location: 'United States', countryCode: 'US', countryName: 'USA' },
+    { keywords: 'remote', location: 'United Kingdom', countryCode: 'GB', countryName: 'UK' },
+    { keywords: 'engineer', location: 'Canada', countryCode: 'CA', countryName: 'Canada' }
+  ];
+
+  const pulled = [];
+
+  for (const q of queries) {
+    try {
+      const url = `https://jooble.org/api/${apiKey}`;
+      const response = await axios.post(url, {
+        keywords: q.keywords,
+        location: q.location,
+        page: 1
+      }, { timeout: 15000 });
+
+      const items = (response.data && Array.isArray(response.data.jobs))
+        ? response.data.jobs.slice(0, 15)
+        : [];
+
+      for (const item of items) {
+        const rawId = item.id || `${item.title}_${item.company}`;
+        const id = `jooble_${String(rawId).replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 40)}`;
+        if (!item.title || seenIds.has(id)) continue;
+        seenIds.add(id);
+
+        pulled.push({
+          id,
+          title: item.title,
+          company: item.company || 'Jooble Partner',
+          location: item.location || q.location,
+          countryCode: q.countryCode,
+          countryName: q.countryName,
+          category: q.keywords,
+          salaryMin: null,
+          salaryMax: null,
+          currency: 'USD',
+          description: item.snippet || 'International job opportunity via Jooble.',
+          url: item.link || '#',
+          redirectUrl: item.link || '#',
+          source: 'Jooble',
+          createdAt: item.updated || new Date().toISOString()
+        });
+      }
+    } catch (err) {
+      console.log(`[Sync Warning] Jooble (${q.location}): ${err.message}`);
+    }
+  }
+
+  return pulled;
+}
+
 
 async function fetchAndUpdateJobs() {
   const existing = readJobs();
