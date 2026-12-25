@@ -835,6 +835,12 @@ app.get('/', async (req, res) => {
   }
 
   const perPage = 10;
+  jobs.sort((a, b) => {
+    const pDiff = getSourcePriority(a) - getSourcePriority(b);
+    if (pDiff !== 0) return pDiff;
+    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
+  });
+
   const totalJobs = jobs.length;
   const totalPages = Math.max(1, Math.ceil(totalJobs / perPage));
   const rawPage = parseInt(req.query.page, 10);
