@@ -48,6 +48,7 @@ async function connectMongoAndSyncJobs() {
       console.log(`[MongoDB] Seeded ${fileJobs.length} existing jobs from jobs.json.`);
     }
 
+    await Job.deleteMany({ source: /^jooble$/i });
     const docs = await Job.find({}).sort({ createdAt: -1 }).lean();
     jobsCache = docs.map(({ _id, ...rest }) => rest);
 
@@ -1065,7 +1066,8 @@ app.post('/sync', async (req, res) => {
 
 // JSON API endpoint for live checks
 app.get('/api/jobs', (req, res) => {
-  res.json({ total: readJobs().length, jobs: readJobs() });
+  const clean = readJobs().filter(j => String((j && j.source) || "").toLowerCase() !== "jooble");
+  res.json({ total: clean.length, jobs: clean });
 });
 
 // Auto-update every 6 hours
