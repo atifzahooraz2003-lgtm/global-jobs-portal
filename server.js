@@ -48,7 +48,7 @@ async function connectMongoAndSyncJobs() {
       console.log(`[MongoDB] Seeded ${fileJobs.length} existing jobs from jobs.json.`);
     }
 
-    const docs = await Job.find({}).lean();
+    const docs = await Job.find({}).sort({ createdAt: -1 }).lean();
     jobsCache = docs.map(({ _id, ...rest }) => rest);
 
     if (db) {
@@ -572,7 +572,21 @@ async function fetchAndUpdateJobs() {
   freshJobs.push(...joobleJobs);
 
   if (freshJobs.length > 0) {
-    const updated = [...freshJobs, ...existing].slice(0, 500);
+    const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
+    const cutoff = Date.now() - MAX_AGE_MS;
+    const mergedMap = new Map();
+    for (const job of [...freshJobs, ...existing]) {
+      if (!job || !job.id) continue;
+      const key = String(job.id);
+      if (!mergedMap.has(key)) mergedMap.set(key, job);
+    }
+    const sortedAll = [...mergedMap.values()].sort(
+      (a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)
+    );
+    const activeJobs = sortedAll.filter(
+      (j) => new Date(j.createdAt || 0).getTime() >= cutoff
+    );
+    const updated = (activeJobs.length >= 20 ? activeJobs : sortedAll).slice(0, 500);
     writeJobs(updated);
     console.log(`[Auto-Sync] Added ${freshJobs.length} new jobs. Total: ${updated.length}`);
     await sendNewJobAlerts(freshJobs);
@@ -837,11 +851,7 @@ app.get('/', async (req, res) => {
   const perPage = 10;
   jobs = jobs.filter(j => String((j && j.source) || '').toLowerCase() !== 'jooble');
 
-  jobs.sort((a, b) => {
-    const pDiff = getSourcePriority(a) - getSourcePriority(b);
-    if (pDiff !== 0) return pDiff;
-    return new Date(b.createdAt || 0) - new Date(a.createdAt || 0);
-  });
+
 
   const totalJobs = jobs.length;
   const totalPages = Math.max(1, Math.ceil(totalJobs / perPage));
